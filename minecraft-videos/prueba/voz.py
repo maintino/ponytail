@@ -1,27 +1,17 @@
-"""PRUEBA desechable: genera voz, efectos y tiempos. Uso: python voz.py es|en CARPETA_MODELOS SALIDA"""
+"""PRUEBA desechable: genera voz, efectos y tiempos. Uso: python voz.py CARPETA_MODELOS SALIDA"""
 import json, sys
 import numpy as np, soundfile as sf
-lang, models, out = sys.argv[1:]
+lang, (models, out) = "es", sys.argv[1:]
 SR = 44100
-GUION = {
-    "es": ["¿Y si cavas hasta el centro de la Tierra?",
-           "El hoyo más profundo del mundo llega a doce kilómetros.",
-           "¡Y te faltarían más de seis mil!"],
-    "en": ["What if you dug to the center of the Earth?",
-           "The deepest hole ever made goes over seven miles down.",
-           "You'd still have almost four thousand to go!"],
-}[lang]
+GUION = ["¿Y si cavas hasta el centro de la Tierra?",
+         "El hoyo más profundo del mundo llega a doce kilómetros.",
+         "¡Y te faltarían más de seis mil!"]
 
-if lang == "es":
-    from piper import PiperVoice
-    v = PiperVoice.load(f"{models}/es_MX-claude-high.onnx")
-    def decir(t):
-        c = list(v.synthesize(t))
-        return np.concatenate([x.audio_float_array for x in c]), c[0].sample_rate
-else:
-    from kokoro_onnx import Kokoro
-    v = Kokoro(f"{models}/kokoro-v1.0.onnx", f"{models}/voices-v1.0.bin")
-    def decir(t): return v.create(t, voice="am_puck", speed=1.0, lang="en-us")
+from piper import PiperVoice
+v = PiperVoice.load(f"{models}/es_MX-claude-high.onnx")
+def decir(t):
+    c = list(v.synthesize(t))
+    return np.concatenate([x.audio_float_array for x in c]), c[0].sample_rate
 
 t, beats, words, pistas = 0.12, [], [], []
 for frase in GUION:
