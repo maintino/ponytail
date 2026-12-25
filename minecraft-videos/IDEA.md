@@ -1,6 +1,6 @@
 # Videos de Minecraft que explican temas
 
-Estado: puliendo la idea. Todavía no se construye nada.
+Estado: puliendo la idea. Solo hay una muestra desechable en `prueba/`.
 
 ## Decidido
 - Videos ambientados en Minecraft que explican temas.
@@ -9,6 +9,7 @@ Estado: puliendo la idea. Todavía no se construye nada.
 - Base: México, en español, aprovechando las vistas de otros países (la ganancia depende de dónde está quien mira).
 - Idiomas: español neutro (voz mexicana) e inglés desde el inicio, en cuentas separadas y con las mismas escenas.
 - Formato: un solo video vertical de 65 a 90 segundos para TikTok y YouTube Shorts (TikTok solo paga los de más de un minuto).
+- Imagen: escenas 3D por código (three.js), con texturas y personaje originales.
 
 ## Fuentes de tendencias (propuesta)
 - vidIQ: videos que rinden muy por encima de lo normal. Plan gratis: 150 créditos al mes.
@@ -18,5 +19,5 @@ Estado: puliendo la idea. Todavía no se construye nada.
 ## Por decidir
 - Público (edad); propuesta: mayores de 13 años.
 - Tipo de temas.
-- Imagen: escenas generadas por código o partidas grabadas.
-- Voz: sintética (propuesta) o propia.
+- Voces: en la prueba, Piper `es_MX-claude-high` y Kokoro `am_puck`.
+- Aprobar el estilo de la prueba.
