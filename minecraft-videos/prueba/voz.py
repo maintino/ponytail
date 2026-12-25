@@ -1,6 +1,7 @@
 """PRUEBA desechable: genera voz, efectos y tiempos. Uso: python voz.py MODELO_QWEN GRABACION.wav SALIDA"""
 import json, sys
 import numpy as np, soundfile as sf
+from scipy.signal import resample_poly
 lang, (modelo, ref, out) = "es", sys.argv[1:]
 SR, SEMILLA = 44100, 1
 GUION = ["¿Y si cavas hasta el centro de la Tierra?",
@@ -19,7 +20,7 @@ t, beats, words, pistas = 0.12, [], [], []
 for frase, a in zip(GUION, frases):
     on = np.flatnonzero(np.abs(a) > 0.01)
     a = a[on[0]:on[-1] + 1]
-    a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a)
+    a = resample_poly(a, SR, sr)
     dur = len(a) / SR
     beats.append(t if beats else 0.0)
     # shortcut: tiempos por número de letras, pasar a faster-whisper en frases largas
