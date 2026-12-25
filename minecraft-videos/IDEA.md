@@ -21,6 +21,6 @@ Estado: puliendo la idea. Solo hay una muestra desechable en `prueba/`.
 ## Por decidir
 - Público (edad); propuesta: mayores de 13 años.
 - Tipo de temas.
-- Aprobar la tercera prueba.
+- Aprobar la voz sin eco (cuarta prueba).
 - Dónde guardar en privado la voz y la skin.
 - Confirmar en las reglas oficiales el uso de texturas de Minecraft en animaciones con anuncios.
