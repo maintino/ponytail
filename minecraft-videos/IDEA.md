@@ -6,6 +6,7 @@ Estado: puliendo la idea. Todavía no se construye nada.
 - Videos ambientados en Minecraft que explican temas.
 - Todas las herramientas deben ser gratis.
 - Objetivo: que sean virales; los temas salen de tendencias reales.
+- Base: México, en español, aprovechando las vistas de otros países (la ganancia depende de dónde está quien mira).
 
 ## Fuentes de tendencias (propuesta)
 - vidIQ: videos que rinden muy por encima de lo normal. Plan gratis: 150 créditos al mes.
@@ -13,7 +14,7 @@ Estado: puliendo la idea. Todavía no se construye nada.
 - Google Trends y TikTok Creative Center: consulta manual.
 
 ## Por decidir
-- Público y país.
+- Público (edad) y si se añade versión en inglés.
 - Tipo de temas.
 - Formato: vertical corto u horizontal largo.
 - Imagen: escenas generadas por código o partidas grabadas.
