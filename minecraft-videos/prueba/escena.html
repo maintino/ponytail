@@ -14,7 +14,7 @@ b{font-weight:400}.o{position:absolute;left:70px;right:70px;-webkit-text-stroke:
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","topojson-client":"./node_modules/topojson-client/src/index.js","d3-geo":"./node_modules/d3-geo/dist/d3-geo.mjs","d3-array":"./node_modules/d3-array/dist/d3-array.mjs","internmap":"./node_modules/internmap/src/index.js"}}</script>
 <script type="module">
 import * as T from 'three'; import {feature} from 'topojson-client'; import {geoEquirectangular,geoPath} from 'd3-geo'
-const $=i=>document.getElementById(i), img=async u=>{const i=new Image();i.src='/mc/'+u+'.png';await i.decode();return i}
+const $=i=>document.getElementById(i), img=async u=>{const i=new Image();i.src=u[0]=='/'?u:'/mc/'+u+'.png';await i.decode();return i}
 const D=await(await fetch(`/salida/es.json`)).json()
 const X={t:['¿Y SI CAVAS<br><b>HASTA EL CENTRO?</b>','EL HOYO MÁS<br><b>PROFUNDO</b>','¡TE FALTAN<br><b>+6,000 KM!</b>'],u:'km',m:12.2,a:'Tú: 12 km',c:'Centro: 6,371 km'}
 let seed=7; const R=()=>(seed=(seed*16807)%2147483647)/2147483647
@@ -51,16 +51,16 @@ const grieta=new T.MeshBasicMaterial({map:grietas[0],transparent:true,polygonOff
 // filas que se rompen, y sus trozos
 const kind=i=>i==0?'pasto':i<4?'tierra':i<16?'roca':'honda'
 const filas=D.digs.map((t,i)=>{const g=new T.Group();for(let x=-1;x<=1;x++)for(let z=-1;z<=0;z++){const m=new T.Mesh(box,mats[kind(i)]);m.position.set(x,-i,z);m.castShadow=m.receiveShadow=true;g.add(m)}
- const p=[];for(let j=0;j<16;j++){const m=new T.Mesh(box,trozo[kind(i)=='pasto'?'tierra':kind(i)]);m.userData={x:(R()-.5)*2.6,vx:(R()-.5)*7,vy:3+R()*5,vz:R()*4,s:.12+R()*.2};p.push(m);A.add(m)}
+ const p=[];for(let j=0;j<16;j++){const m=new T.Mesh(box,trozo[kind(i)=='pasto'?'tierra':kind(i)]);m.userData={x:(R()-.5)*2.6,vx:(R()-.5)*7,vy:3+R()*5,vz:R()*4,s:.08+R()*.13};p.push(m);A.add(m)}
  A.add(g);return{t,g,p}})
-// jugador con el modelo y la piel del juego: 1 píxel = 1/16 de cubo, escala .9375
-const piel=CT(await img('entity/player/wide/steve')),P=new T.Group(),mp=new T.MeshLambertMaterial({map:piel}),mo=new T.MeshLambertMaterial({map:piel,alphaTest:.5,side:T.DoubleSide})
+// jugador con el modelo del juego (brazos finos) y la skin SALIDA/personaje.png: 1 píxel = 1/16 de cubo, escala .9375
+const piel=CT(await img('/salida/personaje.png')),P=new T.Group(),mp=new T.MeshLambertMaterial({map:piel}),mo=new T.MeshLambertMaterial({map:piel,alphaTest:.5,side:T.DoubleSide})
 function caja(w,h,d,u,v,o,infla=0){const g=new T.BoxGeometry(w+infla,h+infla,d+infla),uv=g.attributes.uv
  ;[[u+d+w,v+d,d,h],[u,v+d,d,h],[u+d,v,w,d],[u+d+w,v,w,d],[u+d,v+d,w,h],[u+2*d+w,v+d,w,h]].forEach(([a,b,c,e],f)=>[[0,0],[1,0],[0,1],[1,1]].forEach(([p,q],i)=>uv.setXY(f*4+i,(a+p*c)/64,1-(b+q*e)/64)))
  const m=new T.Mesh(g,infla?mo:mp);m.castShadow=m.receiveShadow=true;o.add(m);return m}
 const parte=(x,y,cy,w,h,d,u,v,u2,v2)=>{const g=new T.Group();g.position.set(x,y,0);P.add(g);caja(w,h,d,u,v,g).position.y=cy;caja(w,h,d,u2,v2,g,.5).position.y=cy;return g}
 const cab=parte(0,24,4,8,8,8,0,0,32,0);parte(0,24,-6,8,12,4,16,16,16,32)
-const br=parte(-6,22,-4,4,12,4,40,16,40,32),bi=parte(6,22,-4,4,12,4,32,48,48,48),pd=parte(-2,12,-6,4,12,4,0,16,0,32),pi=parte(2,12,-6,4,12,4,16,48,0,48)
+const br=parte(-5.5,22,-4,3,12,4,40,16,40,32),bi=parte(5.5,22,-4,3,12,4,32,48,48,48),pd=parte(-2,12,-6,4,12,4,0,16,0,32),pi=parte(2,12,-6,4,12,4,16,48,0,48)
 {const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(await img('item/diamond_pickaxe'),0,0);const d=g.getImageData(0,0,16,16).data,pico=new T.Group();pico.position.set(0,-9,1);pico.rotation.x=.35;br.add(pico)
  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=(y*16+x)*4;if(d[i+3]<99)continue;const m=new T.Mesh(box,new T.MeshLambertMaterial({color:new T.Color().setRGB(d[i]/255,d[i+1]/255,d[i+2]/255,T.SRGBColorSpace)}));m.position.set(0,(15-y-3)*.95,(x-3)*.95);m.scale.setScalar(.95);m.castShadow=true;pico.add(m)}}
 P.scale.setScalar(.9375/16);A.add(P)

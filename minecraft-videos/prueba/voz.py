@@ -1,21 +1,22 @@
-"""PRUEBA desechable: genera voz, efectos y tiempos. Uso: python voz.py CARPETA_MODELOS SALIDA"""
+"""PRUEBA desechable: genera voz, efectos y tiempos. Uso: python voz.py MODELO_QWEN GRABACION.wav SALIDA"""
 import json, sys
 import numpy as np, soundfile as sf
-lang, (models, out) = "es", sys.argv[1:]
-SR = 44100
+lang, (modelo, ref, out) = "es", sys.argv[1:]
+SR, SEMILLA = 44100, 1
 GUION = ["¿Y si cavas hasta el centro de la Tierra?",
          "El hoyo más profundo del mundo llega a doce kilómetros.",
          "¡Y te faltarían más de seis mil!"]
 
-from piper import PiperVoice
-v = PiperVoice.load(f"{models}/es_MX-claude-high.onnx")
-def decir(t):
-    c = list(v.synthesize(t))
-    return np.concatenate([x.audio_float_array for x in c]), c[0].sample_rate
+REF = ("¿Sabías que debajo de tus pies hay un mundo entero que nadie ha visto? Hoy vamos a cavar más profundo que nunca. "
+       "Primero encontraremos tierra, después piedra, y luego algo increíble.")  # lo que dice GRABACION
+import torch
+from qwen_tts import Qwen3TTSModel
+torch.manual_seed(SEMILLA)
+m = Qwen3TTSModel.from_pretrained(modelo, device_map="cpu", dtype=torch.bfloat16)
+frases, sr = m.generate_voice_clone(text=GUION, language=["Spanish"] * len(GUION), ref_audio=ref, ref_text=REF)
 
 t, beats, words, pistas = 0.12, [], [], []
-for frase in GUION:
-    a, sr = decir(frase)
+for frase, a in zip(GUION, frases):
     on = np.flatnonzero(np.abs(a) > 0.01)
     a = a[on[0]:on[-1] + 1]
     a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a)
