@@ -1,0 +1,11 @@
+[
+ {"id": "inicio", "titulos": ["¿Y SI CAVAS<br><b>HASTA EL CENTRO?</b>", "LA MINA MÁS<br><b>PROFUNDA</b>"], "di": ["¿Y si cavas hasta el centro de la Tierra?", "Empiezas fácil: tierra, piedra, y a casi cuatro kilómetros llegas a la mina más profunda del mundo."]},
+ {"id": "mina", "titulos": ["AQUÍ LA ROCA<br><b>YA QUEMA</b>"], "di": ["Ahí la roca ya quema: está a sesenta y seis grados."]},
+ {"id": "pozo", "titulos": ["EL RÉCORD<br><b>HUMANO</b>", "NO PUDIERON<br><b>SEGUIR</b>"], "di": ["Sigues bajando. A los doce kilómetros está el récord humano: un pozo en Rusia.", "Lo intentaron más de veinte años, pero el calor y la presión no los dejaron seguir."]},
+ {"id": "uno", "titulos": ["¡NI SIQUIERA<br><b>EL 1%!</b>"], "di": ["¿Y sabes cuánto llevas? Ni siquiera el uno por ciento del camino."]},
+ {"id": "manto", "titulos": ["EL MANTO<br><b>NO ES LAVA</b>", "ES ROCA<br><b>SÓLIDA</b>"], "di": ["Después viene el manto, y aquí casi todos se equivocan: no es un mar de lava.", "Es roca sólida, que se mueve tan lento como crecen tus uñas."]},
+ {"id": "hierro", "titulos": ["UN OCÉANO<br><b>DE HIERRO</b>", "NUESTRO<br><b>ESCUDO</b>"], "di": ["A dos mil novecientos kilómetros todo cambia: hay un océano de hierro líquido.", "Ese océano crea el escudo magnético que nos protege del Sol."]},
+ {"id": "nucleo", "titulos": ["UNA BOLA<br><b>DE HIERRO</b>", "¿POR QUÉ NO<br><b>SE DERRITE?</b>"], "di": ["Y en el fondo está el núcleo: una bola de hierro sólido, casi tan caliente como la superficie del Sol.", "¿Por qué no se derrite? Porque la presión es más de tres millones de veces la que sientes ahora."]},
+ {"id": "centro", "titulos": ["AQUÍ<br><b>NO PESAS NADA</b>"], "di": ["Llegaste al centro. Y aquí pasa algo rarísimo: no pesas nada. Flotas."]},
+ {"id": "tunel", "titulos": ["38 MINUTOS<br><b>AL OTRO LADO</b>", "UNA Y<br><b>OTRA VEZ</b>"], "di": ["Y si tu túnel cruzara todo el planeta, caerías hasta el otro lado en unos treinta y ocho minutos.", "Y sin nada que te frene, volverías a caer, una y otra vez."]}
+]

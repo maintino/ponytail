@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:P;src:url(/node_modules/@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2)}
+body{margin:0;width:1080px;height:1920px;overflow:hidden;position:relative;font:400 90px/.86 P;color:#fff;text-align:center}
+canvas{display:block} b{font-weight:400}
+.o{position:absolute;left:70px;right:70px;-webkit-text-stroke:18px #14101c;paint-order:stroke fill}
+#t{top:215px;font-size:158px} #t b{color:#ffd23f}
+#s{top:1325px;font-size:128px} #s b{color:#7df06b}
+#d{top:560px;left:70px;right:auto;text-align:left;font-size:120px;color:#ffd23f} #d b{color:#ff6b5e}
+#x{position:absolute;inset:0;pointer-events:none}
+.l{position:absolute;font-size:92px;white-space:nowrap;-webkit-text-stroke:14px #14101c;paint-order:stroke fill;transform:translateX(-50%)}
+</style>
+<div id="x"></div><div id="t" class="o"></div><div id="d" class="o"></div><div id="s" class="o"></div>
+<div class="l"></div><div class="l"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","topojson-client":"/node_modules/topojson-client/src/index.js","d3-geo":"/node_modules/d3-geo/dist/d3-geo.mjs","d3-array":"/node_modules/d3-array/dist/d3-array.mjs","internmap":"/node_modules/internmap/src/index.js"}}</script>
+<script type="module">
+import { T, animar, ease, cl } from '/motor.js'
+const $ = i => document.getElementById(i), leer = async u => (await fetch(u)).json()
+const D = await leer('/salida/tiempos.json'), G = await leer('/video/guion.json')
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+r.setSize(1080, 1920); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; document.body.prepend(r.domElement)
+await document.fonts.load('400 90px P')
+const { default: crear } = await import('/video/escenas.js'), V = crear(D), et = document.querySelectorAll('.l')
+window.total = D.total; window.sonidos = V.sonidos
+window.pinta = t => {
+  animar(t)
+  const i = Math.max(0, D.bloques.findLastIndex(b => b.t <= t)), b = D.bloques[i], f = Math.max(0, b.frases.findLastIndex(x => x <= t)), t0 = f ? b.frases[f] : b.t
+  // e = escena, c = cámara, hud = texto, velo = color encima, marcas = [[objeto, texto, color, dx, dy]]
+  const { e, c, hud = '', velo = '', marcas = [] } = V[b.id]({ t, f, dt: t - b.t, u: (t - b.t) / (b.fin - b.t), df: t - t0, uf: cl((t - t0) / ((b.frases[f + 1] ?? b.fin) - t0)), b })
+  r.render(e, c)
+  $('t').innerHTML = G[i].titulos[f]; $('t').style.transform = t < .2 ? '' : `scale(${1 + .2 * (1 - ease((t - t0) / .18))})`
+  $('d').innerHTML = hud; $('x').style.background = velo
+  const W = D.palabras.filter(w => w.b == b.id && w.f == f), k = Math.max(0, W.findLastIndex(w => w.t - .06 <= t))
+  let j = 0, n = 0                                    // grupos de hasta 3 palabras que caben en una línea
+  for (let q = 0, letras = 0; q < W.length; q++) { if (n == 3 || (n && letras + W[q].w.length > 17)) { if (q > k) break; j = q; n = letras = 0 } n++; letras += W[q].w.length }
+  $('s').innerHTML = W.slice(j, j + n).map((w, q) => q == k - j ? `<b>${w.w}</b>` : w.w).join(' ')
+  et.forEach((n, q) => {
+    const m = marcas[q]; n.style.display = m ? '' : 'none'; if (!m) return
+    const p = (m[0].isVector3 ? m[0].clone() : m[0].getWorldPosition(new T.Vector3())).project(c)
+    n.textContent = m[1]; n.style.color = m[2]; const w = n.offsetWidth / 2 + 25
+    n.style.left = cl((p.x + 1) * 540 + (m[3] ?? 0), w, 1080 - w) + 'px'; n.style.top = (1 - p.y) * 960 + (m[4] ?? 0) + 'px'
+  })
+}
+window.listo = true
+</script>
