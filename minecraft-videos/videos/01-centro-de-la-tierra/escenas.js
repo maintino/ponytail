@@ -159,9 +159,9 @@ export default D => {
   const nucleo = ({ t, f, df, uf }) => {
     const k = f ? 0 : suave((df - 3) / 1), ap = f ? Math.max(0, Math.cos((df - .5) / .9 * 2 * Math.PI)) ** 6 * cl((df - .1) * 3) : 0
     nuc.rotation.set(.2, t * .35, 0); solQ.rotation.set(.1, -t * .25, 0); solQ.visible = !f && k > 0
-    nuc.position.set(f ? 0 : mezcla(0, -4.5, k), 1.5 * k, 0); solQ.position.set(mezcla(22, 4.5, k), 1.5, 0); nuc.scale.setScalar((f ? 1 : mezcla(1, .66, k)) * (1 - ap * .07)); solQ.scale.setScalar(.66)
+    nuc.position.set(f ? 0 : mezcla(0, -4.5, k), f ? 0 : mezcla(-3.5, 1.5, k), 0); solQ.position.set(mezcla(22, 4.5, k), 1.5, 0); nuc.scale.setScalar((f ? 1 : mezcla(1, .66, k)) * (1 - ap * .07)); solQ.scale.setScalar(.66)
     brillo.position.set(5, nuc.position.y + 4, 13); brillo.intensity = 700 + 250 * Math.sin(t * 5)
-    jQ.g.visible = !f && k < .5; jQ.g.position.set(0, 6.3, 0); jQ.quieto(t)
+    jQ.g.visible = !f && k < .5; jQ.g.position.set(0, 2.8, 0); jQ.quieto(t)
     pistones.forEach(({ g, x, y }) => { g.visible = f == 1; const d = 7.1 + (1 - ap) * 2.2 + 10 * (1 - ease(df / .4)); g.position.set(x * d, y * d, 0) })
     const s = ap * Math.sin(t * 70) * .12
     cQ.position.set(Math.sin(t * .4) * 3 + s, 3 + s, f ? 48 : 43); cQ.lookAt(s, f ? -1 : 1, 0)
