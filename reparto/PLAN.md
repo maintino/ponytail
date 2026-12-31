@@ -84,6 +84,14 @@ si exige tarjeta desde el primer mensaje. No incluye el chip o línea del númer
 - [ ] **5. Crecer.** Más negocios y zonas. Aquí se decide, con datos del piloto, si
       hacen falta avisos de "nadie aceptó", cobro automático o reportes.
 
+## Decidido
+
+- El sistema lo usa la tienda y paga una mensualidad por tenerlo. El cliente le pide
+  a la tienda como siempre; no le escribe al bot.
+- El dueño es solo intermediario: no vende ni maneja el dinero de los pedidos.
+- Un solo sistema y un solo número para todas las tiendas; cada una es un renglón en
+  `Negocios` (propuesta técnica, no confirmada por el dueño).
+
 ## Decisiones del dueño
 
 1. ¿Quién paga los 40 a 50 pesos? Se supuso: el cliente final, directo al
