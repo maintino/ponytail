@@ -48,7 +48,7 @@ El bot no escribe en el grupo; le escribe a cada repartidor por separado, con un
 
 ## Pasos
 
-- [ ] **1. Construir y probar sin WhatsApp.** Hoja, reglas, menú para la compu,
+- [x] **1. Construir y probar sin WhatsApp.** Hoja, reglas, menú para la compu,
       simulador de mensajes y pruebas automáticas. No envía nada.
 - [ ] **2. Prueba del dueño en su hoja.** Seguir `README.md`, cargar un negocio y dos
       repartidores inventados y simular pedidos.
