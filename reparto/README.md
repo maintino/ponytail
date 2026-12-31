@@ -9,8 +9,8 @@ Una hoja de Google que recibe pedidos y los reparte. El plan está en [PLAN.md](
 2. Menú **Extensiones > Apps Script**. Borra lo que haya, pega [`Codigo.gs`](Codigo.gs) y guarda.
 3. Recarga la hoja. En el menú nuevo **Reparto** elige **Preparar hojas** y acepta los permisos.
 4. Llena, con datos inventados:
-   - `Negocios`: `3300000001`, Tacos, Centro, 45, 500, activo ✓
-   - `Repartidores`: `3300000011`, Luis, Centro, autorizado ✓ (deja `disponible_desde` vacío)
+   - `Negocios`: `3300000001`, Tacos, Santa Anita, 45, 500, activo ✓, `paga_entrega`: cliente
+   - `Repartidores`: `3300000011`, Luis, Santa Anita, autorizado ✓ (deja `disponible_desde` vacío)
 5. Con **Reparto > Simular mensaje de WhatsApp**, en orden:
 
 | Teléfono | Mensaje |
@@ -19,6 +19,9 @@ Una hoja de Google que recibe pedidos y los reparte. El plan está en [PLAN.md](
 | 3300000001 | `pedido Las Flores: Ana, Hidalgo 5, 3300000099, cobrar 230` |
 | 3300000011 | `acepto 1` |
 | 3300000011 | `entregado 1` |
+
+Si ya habías preparado las hojas con una versión anterior, agrega el título `paga_entrega` en la primera
+columna vacía de `Negocios` y de `Pedidos`.
 
 Cada paso muestra lo que habría recibido cada persona, y `Pedidos` se va llenando.
 
@@ -29,6 +32,9 @@ Cada paso muestra lo que habría recibido cada persona, y `Pedidos` se va llenan
 - **Desde la compu:** menú **Reparto** para crear o cancelar pedidos. También puedes corregir las hojas a mano,
   pero eso no avisa a nadie. No cambies los títulos de las columnas; las tuyas agrégalas al final.
 - **Pausar un negocio o repartidor:** quita la palomita `activo` o `autorizado`.
+- **Quién paga la entrega:** lo decide cada tienda; escribe `cliente` o `tienda` en `paga_entrega`. El bot se lo
+  recuerda a la tienda para que lo ponga en su ticket, y se lo dice al repartidor. Si paga el cliente, el
+  "cobrar" del pedido debe ser el total del ticket, con la entrega incluida.
 - **Permiso:** anota en `permiso` la fecha en que cada persona aceptó recibir mensajes.
 - Un repartidor atiende la zona escrita en su fila, igual a la del negocio.
 

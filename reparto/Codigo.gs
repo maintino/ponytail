@@ -1,10 +1,10 @@
 // Reparto local por WhatsApp sobre una hoja de Google. Instalación: README.md
 
 const HOJAS = {
-  Negocios: ['telefono', 'nombre', 'zona', 'tarifa', 'mensualidad', 'activo', 'permiso'],
+  Negocios: ['telefono', 'nombre', 'zona', 'tarifa', 'mensualidad', 'activo', 'permiso', 'paga_entrega'],
   Repartidores: ['telefono', 'nombre', 'zona', 'autorizado', 'disponible_desde', 'permiso'],
   Pedidos: ['id', 'creado', 'negocio', 'telefono_negocio', 'zona', 'tarifa', 'destino', 'detalles',
-    'estado', 'repartidor', 'telefono_repartidor', 'aceptado', 'entregado'],
+    'estado', 'repartidor', 'telefono_repartidor', 'aceptado', 'entregado', 'paga_entrega'],
   Mensajes: ['fecha', 'sentido', 'telefono', 'texto', 'resultado'],
 };
 // WhatsApp solo deja escribir libremente durante las 24 h siguientes al último mensaje de la persona.
@@ -17,6 +17,7 @@ const AYUDA_REPARTIDOR = 'Escribe: activo, descanso, acepto NÚMERO, entregado N
 
 // México llega como 521 + 10 dígitos y se escribe como 52 + 10 dígitos: se comparan los últimos 10.
 const diez = tel => String(tel).replace(/\D/g, '').slice(-10);
+const entrega = p => `Entrega: $${p.tarifa}, la paga: ${p.paga_entrega || 'por definir'}`;
 const zona = z => String(z).trim().toLowerCase();
 
 // Devuelve los mensajes por enviar y las filas que cambiaron.
@@ -25,7 +26,7 @@ function procesar({ negocios, repartidores, pedidos, contacto }, telefono, texto
   const cambios = [];
   const decir = (para, texto, boton) => mensajes.push({ para: diez(para), texto, boton });
   const guardar = (hoja, fila) => cambios.push({ hoja, fila });
-  const ofrecer = (r, p) => decir(r.telefono, `Pedido #${p.id} de ${p.negocio} a ${p.destino}. Entrega: $${p.tarifa}`,
+  const ofrecer = (r, p) => decir(r.telefono, `Pedido #${p.id} de ${p.negocio} a ${p.destino}. ${entrega(p)}`,
     { id: `acepto ${p.id}`, title: 'Acepto' });
 
   // WhatsApp exige que un bot ofrezca siempre una salida clara a una persona.
@@ -61,7 +62,7 @@ function procesar({ negocios, repartidores, pedidos, contacto }, telefono, texto
         telefono_repartidor: diez(telefono), aceptado: ahora });
       guardar('Pedidos', pedido);
       decir(telefono, `El pedido #${pedido.id} es tuyo.\nRecoger en: ${pedido.negocio}\nLlevar a: ${pedido.destino}\n` +
-        pedido.detalles, { id: `entregado ${pedido.id}`, title: 'Entregado' });
+        `${pedido.detalles}\n${entrega(pedido)}`, { id: `entregado ${pedido.id}`, title: 'Entregado' });
       decir(pedido.telefono_negocio, `${repartidor.nombre} va por el pedido #${pedido.id}. Tel: ${diez(telefono)}`);
     }
   } else if (repartidor && accion === 'entregado') {
@@ -96,14 +97,15 @@ function procesar({ negocios, repartidores, pedidos, contacto }, telefono, texto
     } else {
       const nuevo = { id: Math.max(0, ...pedidos.map(p => p.id)) + 1, creado: ahora, negocio: negocio.nombre,
         telefono_negocio: diez(telefono), zona: negocio.zona, tarifa: negocio.tarifa,
+        paga_entrega: negocio.paga_entrega,
         destino: destino.trim(), detalles, estado: 'nuevo' };
       guardar('Pedidos', nuevo);
       const libres = repartidores.filter(r => r.autorizado === true && zona(r.zona) === zona(negocio.zona) &&
         r.disponible_desde && ahora - r.disponible_desde < TURNO_MS);
       libres.forEach(r => ofrecer(r, nuevo));
-      decir(telefono, libres.length
-        ? `Pedido #${nuevo.id} registrado. Avisamos a ${libres.length} repartidor(es).`
-        : `Pedido #${nuevo.id} registrado, pero ahora no hay repartidores disponibles. Se ofrecerá al primero que entre.`);
+      decir(telefono, `Pedido #${nuevo.id} registrado${libres.length
+        ? `. Avisamos a ${libres.length} repartidor(es).`
+        : ', pero ahora no hay repartidores disponibles. Se ofrecerá al primero que entre.'}\nPon en tu ticket: ${entrega(nuevo)}`);
     }
   } else if (repartidor) {
     ayuda(AYUDA_REPARTIDOR);

@@ -89,19 +89,20 @@ si exige tarjeta desde el primer mensaje. No incluye el chip o línea del númer
 - El sistema lo usa la tienda y paga una mensualidad por tenerlo. El cliente le pide
   a la tienda como siempre; no le escribe al bot.
 - El dueño es solo intermediario: no vende ni maneja el dinero de los pedidos.
+- Cada tienda decide si la entrega de 40 a 50 pesos la paga el cliente o la tienda
+  (`paga_entrega`), y debe aparecer en el ticket de la tienda. El bot se lo recuerda
+  en cada pedido. El sistema solo registra la tarifa, no mueve dinero.
+- Zona inicial: Santa Anita. Si un negocio quiere repartidores exclusivos, se le crea
+  su propia zona.
 - Un solo sistema y un solo número para todas las tiendas; cada una es un renglón en
   `Negocios` (propuesta técnica, no confirmada por el dueño).
 
 ## Decisiones del dueño
 
-1. ¿Quién paga los 40 a 50 pesos? Se supuso: el cliente final, directo al
-   repartidor. El sistema solo registra la tarifa, no mueve dinero.
-2. ¿De cuánto es la mensualidad? Se anota en la hoja; si un negocio no paga, se
+1. ¿De cuánto es la mensualidad? Se anota en la hoja; si un negocio no paga, se
    desmarca `activo` y ya no puede pedir.
-3. ¿Qué zonas hay? Si un negocio quiere repartidores exclusivos, se le crea su
-   propia zona.
-4. ¿Qué número se usará? Conviene uno nuevo, no el personal.
-5. Aviso de privacidad: se guardan nombres, teléfonos y direcciones de clientes.
+2. ¿Qué número se usará? Conviene uno nuevo, no el personal.
+3. Aviso de privacidad: se guardan nombres, teléfonos y direcciones de clientes.
    Hace falta tenerlo antes del piloto.
-6. Consulta laboral: la ley mexicana regula desde 2025 el trabajo de repartidores en
+4. Consulta laboral: la ley mexicana regula desde 2025 el trabajo de repartidores en
    plataformas digitales. Preguntar a un abogado o contador si aplica aquí, antes del piloto.

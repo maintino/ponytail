@@ -45,7 +45,7 @@ function entorno(propiedades = {}) {
   vm.runInContext(codigo + '\nthis.HOJAS = HOJAS;', ctx);
   for (const [n, columnas] of Object.entries(ctx.HOJAS)) hojas[n] = hoja([[...columnas]]);
   hojas.Negocios.filas.push(
-    [3300000001, 'Tacos', 'Centro', 45, 500, true],
+    [3300000001, 'Tacos', 'Centro', 45, 500, true, '', 'tienda'],
     [3300000002, 'Pausado', 'Centro', 45, 500, false]);
   hojas.Repartidores.filas.push(
     [3300000011, 'Luis', 'centro ', true, new Date()],
@@ -82,6 +82,17 @@ test('pedido completo: lo gana el primero y solo él ve la dirección', () => {
   assert.equal(pedido().estado, 'aceptado');
   assert.equal(para(di('3300000012', gana[0].boton.id)), '3300000012,3300000001');
   assert.equal(pedido().estado, 'entregado');
+});
+
+test('tienda y repartidor saben cuánto es la entrega y quién la paga', () => {
+  const { di, pedido, hojas } = entorno();
+  const oferta = di('3300000001', 'pedido Centro: x');
+  assert.match(oferta[0].texto, /\$45, la paga: tienda/);
+  assert.match(oferta[2].texto, /ticket.*\$45, la paga: tienda/);
+  assert.match(di('3300000011', 'acepto 1')[0].texto, /\$45, la paga: tienda/);
+  assert.equal(pedido().paga_entrega, 'tienda');
+  hojas.Negocios.filas[1][7] = '';
+  assert.match(di('3300000001', 'pedido Centro: x')[0].texto, /la paga: por definir/);
 });
 
 test('nadie ajeno puede pedir, aceptar ni cancelar', () => {
