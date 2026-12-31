@@ -1,116 +1,135 @@
-// Reparto local por WhatsApp sobre una hoja de Google. Instalación: README.md
+// Reparto local: la tienda pide por WhatsApp, los repartidores aceptan en Telegram. Instalación: README.md
 
 const HOJAS = {
-  Negocios: ['telefono', 'nombre', 'zona', 'tarifa', 'mensualidad', 'activo', 'permiso', 'paga_entrega'],
-  Repartidores: ['telefono', 'nombre', 'zona', 'autorizado', 'disponible_desde', 'permiso'],
-  Pedidos: ['id', 'creado', 'negocio', 'telefono_negocio', 'zona', 'tarifa', 'destino', 'detalles',
-    'estado', 'repartidor', 'telefono_repartidor', 'aceptado', 'entregado', 'paga_entrega'],
-  Mensajes: ['fecha', 'sentido', 'telefono', 'texto', 'resultado'],
+  Zonas: ['zona', 'grupo_telegram'],
+  Negocios: ['telefono', 'nombre', 'zona', 'tarifa', 'paga_entrega', 'mensualidad', 'activo', 'permiso'],
+  Repartidores: ['telefono', 'nombre', 'zona', 'telegram', 'autorizado', 'permiso'],
+  Pedidos: ['id', 'creado', 'negocio', 'telefono_negocio', 'zona', 'tarifa', 'paga_entrega', 'destino', 'detalles',
+    'estado', 'repartidor', 'telefono_repartidor', 'aceptado', 'entregado'],
+  Mensajes: ['fecha', 'sentido', 'persona', 'texto', 'resultado'],
 };
-// WhatsApp solo deja escribir libremente durante las 24 h siguientes al último mensaje de la persona.
-const TURNO_MS = 23 * 3600 * 1000;
 const FORMATO = 'Para pedir un repartidor escribe:\npedido COLONIA: nombre, dirección, teléfono, cuánto cobrar\n\n' +
   'Para cancelar: cancelar NÚMERO\nPara ya no usar el servicio: baja';
-const AYUDA_REPARTIDOR = 'Escribe: activo, descanso, acepto NÚMERO, entregado NÚMERO o baja';
 
-// ---------- Reglas (sin Google ni WhatsApp) ----------
+// ---------- Reglas (sin Google, WhatsApp ni Telegram) ----------
 
 // México llega como 521 + 10 dígitos y se escribe como 52 + 10 dígitos: se comparan los últimos 10.
 const diez = tel => String(tel).replace(/\D/g, '').slice(-10);
 const entrega = p => `Entrega: $${p.tarifa}, la paga: ${p.paga_entrega || 'por definir'}`;
 const zona = z => String(z).trim().toLowerCase();
+const grupoDe = (zonas, z) => zonas.find(x => zona(x.zona) === zona(z))?.grupo_telegram;
 
+const whatsapp = (para, texto) => ({ canal: 'whatsapp', para: diez(para), texto });
+const telegram = (para, texto, boton) => ({ canal: 'telegram', metodo: 'sendMessage', para, texto, datos: {
+  chat_id: para, text: texto,
+  ...(boton && { reply_markup: { inline_keyboard: [[{ text: boton[0], callback_data: boton[1] }]] } }) } });
+
+function leerOrden(texto, pedidos) {
+  const [, accion, numero] = texto.trim().toLowerCase().match(/^(acepto|entregado|cancelar)\s*#?(\d+)$/) || [];
+  return { accion, numero, pedido: pedidos.find(p => p.id === Number(numero)) };
+}
+
+// evento: { canal, de, texto } y en Telegram también { chat, boton: { id, mensaje } }.
 // Devuelve los mensajes por enviar y las filas que cambiaron.
-function procesar({ negocios, repartidores, pedidos, contacto }, telefono, texto, ahora) {
-  const mensajes = [];
-  const cambios = [];
-  const decir = (para, texto, boton) => mensajes.push({ para: diez(para), texto, boton });
-  const guardar = (hoja, fila) => cambios.push({ hoja, fila });
-  const ofrecer = (r, p) => decir(r.telefono, `Pedido #${p.id} de ${p.negocio} a ${p.destino}. ${entrega(p)}`,
-    { id: `acepto ${p.id}`, title: 'Acepto' });
+const procesar = (datos, evento, ahora) =>
+  (evento.canal === 'telegram' ? procesarRepartidor : procesarTienda)(datos, evento, ahora);
 
+function procesarTienda({ zonas, negocios, repartidores, pedidos, contacto }, { de, texto }, ahora) {
+  const negocio = negocios.find(n => diez(n.telefono) === diez(de));
+  if (!negocio) return { mensajes: [], cambios: [] };
+  const responder = (t, ...cambios) => ({ mensajes: [whatsapp(de, t)], cambios });
   // WhatsApp exige que un bot ofrezca siempre una salida clara a una persona.
-  const ayuda = t => decir(telefono, contacto ? `${t}\n\nHablar con una persona: ${contacto}` : t);
-
-  const deQuien = lista => lista.find(x => diez(x.telefono) === diez(telefono));
-  const negocio = deQuien(negocios);
-  const repartidor = repartidores.filter(r => r.autorizado === true).find(r => diez(r.telefono) === diez(telefono));
+  const ayuda = t => responder(contacto ? `${t}\n\nHablar con una persona: ${contacto}` : t);
   const limpio = texto.trim();
-  const orden = limpio.toLowerCase();
-  const [, accion, numero] = orden.match(/^(acepto|entregado|cancelar)\s*#?(\d+)$/) || [];
-  const pedido = pedidos.find(p => p.id === Number(numero));
+  const { accion, numero, pedido } = leerOrden(texto, pedidos);
 
-  if (orden === 'baja' && (negocio || repartidor)) {
-    if (negocio) guardar('Negocios', Object.assign(negocio, { activo: false }));
-    if (repartidor) guardar('Repartidores', Object.assign(repartidor, { autorizado: false, disponible_desde: '' }));
-    decir(telefono, 'Listo, quedaste dado de baja. Para volver, comunícate con el administrador.');
-  } else if (repartidor && orden === 'activo') {
-    repartidor.disponible_desde = ahora;
-    guardar('Repartidores', repartidor);
-    decir(telefono, 'Listo, te llegarán los pedidos de tu zona. Escribe descanso para parar.');
-    pedidos.filter(p => p.estado === 'nuevo' && zona(p.zona) === zona(repartidor.zona))
-      .forEach(p => ofrecer(repartidor, p));
-  } else if (repartidor && orden === 'descanso') {
-    repartidor.disponible_desde = '';
-    guardar('Repartidores', repartidor);
-    decir(telefono, 'Listo, ya no te llegarán pedidos. Escribe activo para volver.');
-  } else if (repartidor && accion === 'acepto') {
-    if (!pedido || pedido.estado !== 'nuevo' || zona(pedido.zona) !== zona(repartidor.zona)) {
-      decir(telefono, `El pedido #${numero} ya no está disponible.`);
-    } else {
-      Object.assign(pedido, { estado: 'aceptado', repartidor: repartidor.nombre,
-        telefono_repartidor: diez(telefono), aceptado: ahora });
-      guardar('Pedidos', pedido);
-      decir(telefono, `El pedido #${pedido.id} es tuyo.\nRecoger en: ${pedido.negocio}\nLlevar a: ${pedido.destino}\n` +
-        `${pedido.detalles}\n${entrega(pedido)}`, { id: `entregado ${pedido.id}`, title: 'Entregado' });
-      decir(pedido.telefono_negocio, `${repartidor.nombre} va por el pedido #${pedido.id}. Tel: ${diez(telefono)}`);
-    }
-  } else if (repartidor && accion === 'entregado') {
-    if (!pedido || pedido.estado !== 'aceptado' || diez(pedido.telefono_repartidor) !== diez(telefono)) {
-      decir(telefono, `El pedido #${numero} no está en camino a tu nombre.`);
-    } else {
-      Object.assign(pedido, { estado: 'entregado', entregado: ahora });
-      guardar('Pedidos', pedido);
-      decir(telefono, `Pedido #${pedido.id} entregado. Gracias.`);
-      decir(pedido.telefono_negocio, `El pedido #${pedido.id} ya se entregó.`);
-    }
-  } else if (negocio && accion === 'cancelar') {
-    const suyo = pedido && diez(pedido.telefono_negocio) === diez(telefono);
-    if (!suyo || !['nuevo', 'aceptado'].includes(pedido.estado)) {
-      decir(telefono, `No se puede cancelar el pedido #${numero}.`);
-    } else {
-      const avisar = pedido.estado === 'aceptado';
-      pedido.estado = 'cancelado';
-      guardar('Pedidos', pedido);
-      decir(telefono, `Pedido #${pedido.id} cancelado.`);
-      if (avisar) decir(pedido.telefono_repartidor, `El negocio canceló el pedido #${pedido.id}.`);
-    }
-  } else if (negocio) {
-    const [, destino, detalles] = limpio.match(/^pedido\s+([^:]+):\s*([\s\S]+)$/i) || [];
-    if (negocio.activo !== true) {
-      ayuda('Tu servicio está en pausa. Comunícate con el administrador.');
-    } else if (!destino) {
-      ayuda(FORMATO);
-    } else if (destino.length > 100 || detalles.length > 700) {
-      // Un mensaje con botón admite 1024 caracteres.
-      decir(telefono, 'El pedido es muy largo. Usa máximo 100 letras para la colonia y 700 para los detalles.');
-    } else {
-      const nuevo = { id: Math.max(0, ...pedidos.map(p => p.id)) + 1, creado: ahora, negocio: negocio.nombre,
-        telefono_negocio: diez(telefono), zona: negocio.zona, tarifa: negocio.tarifa,
-        paga_entrega: negocio.paga_entrega,
-        destino: destino.trim(), detalles, estado: 'nuevo' };
-      guardar('Pedidos', nuevo);
-      const libres = repartidores.filter(r => r.autorizado === true && zona(r.zona) === zona(negocio.zona) &&
-        r.disponible_desde && ahora - r.disponible_desde < TURNO_MS);
-      libres.forEach(r => ofrecer(r, nuevo));
-      decir(telefono, `Pedido #${nuevo.id} registrado${libres.length
-        ? `. Avisamos a ${libres.length} repartidor(es).`
-        : ', pero ahora no hay repartidores disponibles. Se ofrecerá al primero que entre.'}\nPon en tu ticket: ${entrega(nuevo)}`);
-    }
-  } else if (repartidor) {
-    ayuda(AYUDA_REPARTIDOR);
+  if (limpio.toLowerCase() === 'baja') {
+    negocio.activo = false;
+    return responder('Listo, quedaste dado de baja. Para volver, comunícate con el administrador.',
+      { hoja: 'Negocios', fila: negocio });
   }
-  return { mensajes, cambios };
+  if (accion === 'cancelar') {
+    if (!pedido || diez(pedido.telefono_negocio) !== diez(de) || !['nuevo', 'aceptado'].includes(pedido.estado)) {
+      return responder(`No se puede cancelar el pedido #${numero}.`);
+    }
+    const repartidor = pedido.estado === 'aceptado' &&
+      repartidores.find(r => diez(r.telefono) === diez(pedido.telefono_repartidor));
+    pedido.estado = 'cancelado';
+    const r = responder(`Pedido #${pedido.id} cancelado.`, { hoja: 'Pedidos', fila: pedido });
+    const avisar = repartidor ? repartidor.telegram : grupoDe(zonas, pedido.zona);
+    if (avisar) r.mensajes.push(telegram(avisar, `${pedido.negocio} canceló el pedido #${pedido.id}.`));
+    return r;
+  }
+  if (negocio.activo !== true) return ayuda('Tu servicio está en pausa. Comunícate con el administrador.');
+
+  const [, destino, detalles] = limpio.match(/^pedido\s+([^:]+):\s*([\s\S]+)$/i) || [];
+  if (!destino) return ayuda(FORMATO);
+  // Telegram admite 4096 caracteres por mensaje, contando lo que agrega el bot.
+  if (destino.length > 100 || detalles.length > 700) {
+    return responder('El pedido es muy largo. Usa máximo 100 letras para la colonia y 700 para los detalles.');
+  }
+  const grupo = grupoDe(zonas, negocio.zona);
+  if (!grupo) return ayuda('Tu zona todavía no tiene repartidores. No se registró el pedido.');
+
+  const nuevo = { id: Math.max(0, ...pedidos.map(p => p.id)) + 1, creado: ahora, negocio: negocio.nombre,
+    telefono_negocio: diez(de), zona: negocio.zona, tarifa: negocio.tarifa, paga_entrega: negocio.paga_entrega,
+    destino: destino.trim(), detalles, estado: 'nuevo' };
+  const oferta = telegram(grupo, `Pedido #${nuevo.id} de ${nuevo.negocio} a ${nuevo.destino}. ${entrega(nuevo)}`,
+    ['Acepto', `acepto ${nuevo.id}`]);
+  oferta.siFalla = whatsapp(de, `No pudimos avisar a los repartidores del pedido #${nuevo.id}. ` +
+    `Escribe "cancelar ${nuevo.id}" y vuelve a pedirlo.`);
+  return {
+    mensajes: [oferta, whatsapp(de, `Pedido #${nuevo.id} registrado. Te avisamos quién va.\n` +
+      `Pon en tu ticket: ${entrega(nuevo)}`)],
+    cambios: [{ hoja: 'Pedidos', fila: nuevo }],
+  };
+}
+
+function procesarRepartidor({ repartidores, pedidos }, { de, chat, texto, boton }, ahora) {
+  // Al tocar un botón se contesta con un aviso que solo ve esa persona, no con un mensaje al grupo.
+  const responder = (t, ...cambios) => ({ cambios, mensajes: [boton
+    ? { canal: 'telegram', metodo: 'answerCallbackQuery', para: de, texto: t,
+      datos: { callback_query_id: boton.id, text: t, show_alert: true } }
+    : telegram(chat, t)] });
+  const enGrupo = String(chat) !== String(de);
+  if (enGrupo && !boton) {
+    return /^\/id(@\w+)?$/i.test(texto.trim()) ? responder(`Id de este grupo: ${chat}`) : { mensajes: [], cambios: [] };
+  }
+  const repartidor = repartidores.find(r => r.autorizado === true && String(r.telegram) === String(de));
+  if (!repartidor) {
+    return responder(`Aún no estás registrado. Pásale este número al administrador: ${de}` +
+      (enGrupo ? '\nTambién abre un chat privado conmigo y escribe /start.' : ''));
+  }
+
+  const { accion, numero, pedido } = leerOrden(texto, pedidos);
+  if (accion === 'acepto') {
+    if (!pedido || pedido.estado !== 'nuevo' || zona(pedido.zona) !== zona(repartidor.zona)) {
+      return responder(`El pedido #${numero} ya no está disponible.`);
+    }
+    Object.assign(pedido, { estado: 'aceptado', repartidor: repartidor.nombre,
+      telefono_repartidor: diez(repartidor.telefono), aceptado: ahora });
+    const r = responder(`El pedido #${pedido.id} es tuyo. Te mandé los datos por privado.`, { hoja: 'Pedidos', fila: pedido });
+    if (boton?.mensaje) {
+      const tomado = `Pedido #${pedido.id} de ${pedido.negocio}: va ${repartidor.nombre}.`;
+      r.mensajes.push({ canal: 'telegram', metodo: 'editMessageText', para: chat, texto: tomado,
+        datos: { chat_id: chat, message_id: boton.mensaje, text: tomado } });
+    }
+    const datos = telegram(de, `Pedido #${pedido.id}\nRecoger en: ${pedido.negocio}\nLlevar a: ${pedido.destino}\n` +
+      `${pedido.detalles}\n${entrega(pedido)}`, ['Entregado', `entregado ${pedido.id}`]);
+    datos.siFalla = whatsapp(pedido.telefono_negocio, `No pudimos mandarle a ${repartidor.nombre} los datos del pedido ` +
+      `#${pedido.id}. Dáselos por teléfono: ${diez(repartidor.telefono)}`);
+    r.mensajes.push(datos, whatsapp(pedido.telefono_negocio,
+      `${repartidor.nombre} va por el pedido #${pedido.id}. Tel: ${diez(repartidor.telefono)}`));
+    return r;
+  }
+  if (accion === 'entregado') {
+    if (!pedido || pedido.estado !== 'aceptado' || diez(pedido.telefono_repartidor) !== diez(repartidor.telefono)) {
+      return responder(`El pedido #${numero} no está en camino a tu nombre.`);
+    }
+    Object.assign(pedido, { estado: 'entregado', entregado: ahora });
+    return responder(`Pedido #${pedido.id} entregado. Gracias.`, { hoja: 'Pedidos', fila: pedido });
+  }
+  return responder('Los pedidos llegan al grupo: toca Acepto para tomarlo y Entregado al terminar.');
 }
 
 // ---------- Hoja de Google ----------
@@ -130,37 +149,38 @@ function leer(nombre) {
 function escribir(nombre, fila) {
   const h = hoja(nombre);
   const columnas = h.getRange(1, 1, 1, HOJAS[nombre].length).getValues()[0];
-  // El apóstrofo evita que un texto de WhatsApp como "=IMPORTXML(...)" se ejecute como fórmula.
+  // El apóstrofo evita que un texto recibido como "=IMPORTXML(...)" se ejecute como fórmula.
   const valores = columnas.map(c => typeof fila[c] === 'string' && fila[c] ? "'" + fila[c] : fila[c] ?? '');
   const destino = fila._fila || h.getLastRow() + 1;
   if (destino > h.getMaxRows()) h.insertRowsAfter(h.getMaxRows(), 1000);
   h.getRange(destino, 1, 1, columnas.length).setValues([valores]);
 }
 
-const anotar = (sentido, telefono, texto, resultado) =>
-  escribir('Mensajes', { fecha: new Date(), sentido, telefono: diez(telefono), texto, resultado });
+const anotar = (sentido, persona, texto, resultado) =>
+  escribir('Mensajes', { fecha: new Date(), sentido, persona: String(persona), texto, resultado });
 
-function recibir(telefono, texto, idMensaje, simular) {
+function recibir(evento, idMensaje, simular) {
   const candado = LockService.getScriptLock();
   candado.waitLock(20000); // dos "acepto" al mismo tiempo: uno espera al otro
   let mensajes;
   try {
-    // Meta puede entregar el mismo mensaje más de una vez.
+    // Meta y Telegram pueden entregar el mismo mensaje más de una vez.
     if (idMensaje && leer('Mensajes').some(m => m.resultado === idMensaje)) return [];
-    const datos = { negocios: leer('Negocios'), repartidores: leer('Repartidores'), pedidos: leer('Pedidos'),
-      contacto: propiedad('CONTACTO') };
-    const resultado = procesar(datos, telefono, texto, new Date());
+    const resultado = procesar({ zonas: leer('Zonas'), negocios: leer('Negocios'), repartidores: leer('Repartidores'),
+      pedidos: leer('Pedidos'), contacto: propiedad('CONTACTO') }, evento, new Date());
     resultado.cambios.forEach(c => escribir(c.hoja, c.fila));
-    anotar('entra', telefono, texto, idMensaje);
+    anotar(`entra ${evento.canal}`, evento.de, evento.texto, idMensaje);
     SpreadsheetApp.flush();
     mensajes = resultado.mensajes;
   } finally {
     candado.releaseLock();
   }
-  const resultados = enviar(mensajes, simular);
+  const enviados = mensajes.map(m => [m, enviar(m, simular)]);
+  const fallas = enviados.filter(([m, resultado]) => m.siFalla && resultado.startsWith('ERROR'));
+  enviados.push(...fallas.map(([m]) => [m.siFalla, enviar(m.siFalla, simular)]));
   candado.waitLock(20000);
   try {
-    mensajes.forEach((m, i) => anotar('sale', m.para, m.texto, resultados[i]));
+    enviados.forEach(([m, resultado]) => anotar(`sale ${m.canal}`, m.para, m.texto, resultado));
     SpreadsheetApp.flush();
   } finally {
     candado.releaseLock();
@@ -168,42 +188,52 @@ function recibir(telefono, texto, idMensaje, simular) {
   return mensajes;
 }
 
-// ---------- WhatsApp ----------
+// ---------- WhatsApp y Telegram ----------
 
 const propiedad = nombre => PropertiesService.getScriptProperties().getProperty(nombre);
 
-function enviar(mensajes, simular) {
-  if (simular || propiedad('ENVIO_REAL') !== 'si') return mensajes.map(() => 'SIMULADO, no se envió');
-  const peticiones = mensajes.map(m => ({
-    url: `https://graph.facebook.com/v24.0/${propiedad('ID_NUMERO')}/messages`,
-    method: 'post',
-    contentType: 'application/json',
-    headers: { Authorization: `Bearer ${propiedad('TOKEN_WHATSAPP')}` },
-    muteHttpExceptions: true,
-    payload: JSON.stringify({ messaging_product: 'whatsapp', to: '52' + m.para, ...(m.boton
-      ? { type: 'interactive', interactive: { type: 'button', body: { text: m.texto },
-        action: { buttons: [{ type: 'reply', reply: m.boton }] } } }
-      : { type: 'text', text: { body: m.texto } }) }),
-  }));
+function llamar(url, datos, headers = {}) {
   try {
-    return UrlFetchApp.fetchAll(peticiones).map(r =>
-      r.getResponseCode() === 200 ? 'aceptado por WhatsApp' : `ERROR ${r.getResponseCode()}: ${r.getContentText()}`);
+    const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers,
+      muteHttpExceptions: true, payload: JSON.stringify(datos) });
+    return r.getResponseCode() === 200 ? 'aceptado' : `ERROR ${r.getResponseCode()}: ${r.getContentText()}`;
   } catch (error) {
-    return mensajes.map(() => `ERROR: ${error.message}`);
+    // La dirección de Telegram lleva el token y Google la repite en el error.
+    return `ERROR: ${error.message.replaceAll(propiedad('TOKEN_TELEGRAM'), '***')}`;
   }
 }
 
-// Solo la llama intermediario.mjs, que ya validó la firma de Meta.
+const llamarTelegram = (metodo, datos) =>
+  llamar(`https://api.telegram.org/bot${propiedad('TOKEN_TELEGRAM')}/${metodo}`, datos);
+
+function enviar(m, simular) {
+  if (simular || propiedad('ENVIO_REAL') !== 'si') return 'SIMULADO, no se envió';
+  if (m.canal === 'telegram') return llamarTelegram(m.metodo, m.datos);
+  return llamar(`https://graph.facebook.com/v24.0/${propiedad('ID_NUMERO')}/messages`,
+    { messaging_product: 'whatsapp', to: '52' + m.para, type: 'text', text: { body: m.texto } },
+    { Authorization: `Bearer ${propiedad('TOKEN_WHATSAPP')}` });
+}
+
+// Solo la llama intermediario.mjs, que ya validó que el mensaje viene de Meta o de Telegram.
 function doPost(e) {
   const clave = propiedad('CLAVE_WEBHOOK');
   if (!clave || e.parameter.clave !== clave) return ContentService.createTextOutput('no');
-  for (const entrada of JSON.parse(e.postData.contents).entry || []) {
+  const aviso = JSON.parse(e.postData.contents);
+  const { message, callback_query: toque } = aviso;
+  if (toque) {
+    recibir({ canal: 'telegram', de: toque.from.id, chat: toque.message?.chat.id ?? toque.from.id,
+      texto: toque.data || '', boton: { id: toque.id, mensaje: toque.message?.message_id } }, `telegram ${aviso.update_id}`);
+  } else if (message?.from) {
+    recibir({ canal: 'telegram', de: message.from.id, chat: message.chat.id, texto: message.text || '' },
+      `telegram ${aviso.update_id}`);
+  }
+  for (const entrada of aviso.entry || []) {
     for (const { value } of entrada.changes || []) {
       for (const m of value.messages || []) {
-        recibir(m.from, m.text?.body || m.interactive?.button_reply?.id || '', m.id);
+        recibir({ canal: 'whatsapp', de: m.from, texto: m.text?.body || '' }, m.id);
       }
       for (const s of value.statuses || []) {
-        if (s.status === 'failed') anotar('falló', s.recipient_id, '', JSON.stringify(s.errors));
+        if (s.status === 'failed') anotar('falló whatsapp', s.recipient_id, '', JSON.stringify(s.errors));
       }
     }
   }
@@ -217,8 +247,9 @@ function onOpen() {
     .addItem('Nuevo pedido', 'menuNuevoPedido')
     .addItem('Cancelar pedido', 'menuCancelar')
     .addSeparator()
-    .addItem('Simular mensaje de WhatsApp', 'menuSimular')
+    .addItem('Simular mensaje', 'menuSimular')
     .addItem('Preparar hojas', 'prepararHojas')
+    .addItem('Conectar Telegram', 'menuConectarTelegram')
     .addToUi();
 }
 
@@ -242,7 +273,7 @@ function preguntar(titulo, ayuda) {
 }
 
 function mostrar(mensajes) {
-  SpreadsheetApp.getUi().alert(mensajes.map(m => `Para ${m.para}:\n${m.texto}`).join('\n\n') ||
+  SpreadsheetApp.getUi().alert(mensajes.map(m => `${m.canal}, para ${m.para}:\n${m.texto}`).join('\n\n') ||
     'Sin respuesta: ese teléfono no está registrado.');
 }
 
@@ -252,7 +283,7 @@ function menuNuevoPedido() {
   const negocio = leer('Negocios').find(n => zona(n.nombre) === zona(nombre));
   if (!negocio) return SpreadsheetApp.getUi().alert(`No existe el negocio "${nombre}".`);
   const datos = preguntar('Nuevo pedido', 'COLONIA: nombre, dirección, teléfono, cuánto cobrar');
-  if (datos) mostrar(recibir(negocio.telefono, `pedido ${datos}`));
+  if (datos) mostrar(recibir({ canal: 'whatsapp', de: negocio.telefono, texto: `pedido ${datos}` }));
 }
 
 function menuCancelar() {
@@ -260,10 +291,21 @@ function menuCancelar() {
   if (!numero) return;
   const pedido = leer('Pedidos').find(p => p.id === Number(numero));
   if (!pedido) return SpreadsheetApp.getUi().alert(`No existe el pedido "${numero}".`);
-  mostrar(recibir(pedido.telefono_negocio, `cancelar ${pedido.id}`));
+  mostrar(recibir({ canal: 'whatsapp', de: pedido.telefono_negocio, texto: `cancelar ${pedido.id}` }));
 }
 
 function menuSimular() {
-  const telefono = preguntar('Simular mensaje', 'Teléfono de quien escribe (10 dígitos)');
-  if (telefono) mostrar(recibir(telefono, preguntar('Simular mensaje', 'Mensaje'), '', true));
+  const de = preguntar('Simular mensaje', 'Teléfono de la tienda, o número de Telegram del repartidor');
+  if (!de) return;
+  const texto = preguntar('Simular mensaje', 'Mensaje');
+  const esRepartidor = leer('Repartidores').some(r => String(r.telegram) === de);
+  mostrar(recibir(esRepartidor ? { canal: 'telegram', de, chat: de, texto } : { canal: 'whatsapp', de, texto }, '', true));
+}
+
+function menuConectarTelegram() {
+  if (!['TOKEN_TELEGRAM', 'URL_INTERMEDIARIO', 'CLAVE_TELEGRAM'].every(propiedad)) {
+    return SpreadsheetApp.getUi().alert('Faltan propiedades del script. Sigue el README.');
+  }
+  SpreadsheetApp.getUi().alert(llamarTelegram('setWebhook', { url: `${propiedad('URL_INTERMEDIARIO')}/telegram`,
+    secret_token: propiedad('CLAVE_TELEGRAM'), allowed_updates: ['message', 'callback_query'] }));
 }
