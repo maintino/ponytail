@@ -24,24 +24,30 @@ Cada paso muestra lo que habría recibido cada persona, y `Pedidos` se va llenan
 
 ## Uso diario
 
-- **Negocio:** `pedido COLONIA: datos` y `cancelar 12`. Antes de aceptar, los repartidores solo ven la colonia.
-- **Repartidor:** `activo` al empezar (dura 23 horas), `descanso` al terminar, y los botones Acepto y Entregado.
+- **Negocio:** `pedido COLONIA: datos`, `cancelar 12` y `baja`. Antes de aceptar, los repartidores solo ven la colonia.
+- **Repartidor:** `activo` al empezar (dura 23 horas), `descanso` al terminar, `baja` para salirse, y los botones Acepto y Entregado.
 - **Desde la compu:** menú **Reparto** para crear o cancelar pedidos. También puedes corregir las hojas a mano,
   pero eso no avisa a nadie. No cambies los títulos de las columnas; las tuyas agrégalas al final.
 - **Pausar un negocio o repartidor:** quita la palomita `activo` o `autorizado`.
+- **Permiso:** anota en `permiso` la fecha en que cada persona aceptó recibir mensajes.
 - Un repartidor atiende la zona escrita en su fila, igual a la del negocio.
 
 ## Conectar WhatsApp
 
-**No hacerlo sin autorización del dueño** (pasos 3 y 4 del plan). Requiere una cuenta de Meta para desarrolladores.
+**No hacerlo sin autorización del dueño** (pasos 3 y 4 del plan). Requiere cuentas gratuitas de Meta para
+desarrolladores y de Cloudflare. Nunca pongas claves en el código: este repositorio es público.
 
 1. En Apps Script, **Configuración del proyecto > Propiedades del script**, agrega `CLAVE_WEBHOOK` (inventa una
-   larga, solo letras y números), `TOKEN_WHATSAPP` e `ID_NUMERO`. Nunca las pongas en el código: este repositorio es público.
+   larga, solo letras y números), `TOKEN_WHATSAPP`, `ID_NUMERO` y `CONTACTO` (teléfono de una persona que
+   atienda dudas; WhatsApp lo exige).
 2. **Implementar > Nueva implementación > Aplicación web**. Ejecutar como: yo. Acceso: cualquier usuario.
-3. En Meta, webhook: la URL terminada en `/exec` más `?clave=` y tu clave. Token de verificación: la misma clave.
-   Suscribe el campo `messages`.
-4. Escribe desde un teléfono de prueba y confirma que aparece en `Mensajes`. Si Meta rechaza la URL, ver el paso 3 del plan.
-5. Solo entonces agrega la propiedad `ENVIO_REAL` con valor `si`. Para apagar los envíos, bórrala.
+3. En Cloudflare, crea un Worker, pega [`intermediario.mjs`](intermediario.mjs) y agrega tres secretos:
+   - `URL_HOJA`: la URL terminada en `/exec` más `?clave=` y tu `CLAVE_WEBHOOK`
+   - `SECRETO_APP`: el "App Secret" de tu app en Meta
+   - `CLAVE_VERIFICACION`: otra clave inventada
+4. En Meta, webhook: la URL del Worker. Token de verificación: `CLAVE_VERIFICACION`. Suscribe el campo `messages`.
+5. Escribe desde un teléfono de prueba y confirma que aparece en `Mensajes`.
+6. Solo entonces agrega en Apps Script la propiedad `ENVIO_REAL` con valor `si`. Para apagar los envíos, bórrala.
 
 Si después cambias el código, publica una versión nueva en **Implementar > Gestionar implementaciones**.
 

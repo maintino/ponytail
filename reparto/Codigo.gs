@@ -1,8 +1,8 @@
 // Reparto local por WhatsApp sobre una hoja de Google. Instalación: README.md
 
 const HOJAS = {
-  Negocios: ['telefono', 'nombre', 'zona', 'tarifa', 'mensualidad', 'activo'],
-  Repartidores: ['telefono', 'nombre', 'zona', 'autorizado', 'disponible_desde'],
+  Negocios: ['telefono', 'nombre', 'zona', 'tarifa', 'mensualidad', 'activo', 'permiso'],
+  Repartidores: ['telefono', 'nombre', 'zona', 'autorizado', 'disponible_desde', 'permiso'],
   Pedidos: ['id', 'creado', 'negocio', 'telefono_negocio', 'zona', 'tarifa', 'destino', 'detalles',
     'estado', 'repartidor', 'telefono_repartidor', 'aceptado', 'entregado'],
   Mensajes: ['fecha', 'sentido', 'telefono', 'texto', 'resultado'],
@@ -10,8 +10,8 @@ const HOJAS = {
 // WhatsApp solo deja escribir libremente durante las 24 h siguientes al último mensaje de la persona.
 const TURNO_MS = 23 * 3600 * 1000;
 const FORMATO = 'Para pedir un repartidor escribe:\npedido COLONIA: nombre, dirección, teléfono, cuánto cobrar\n\n' +
-  'Para cancelar: cancelar NÚMERO';
-const AYUDA_REPARTIDOR = 'Escribe: activo, descanso, acepto NÚMERO o entregado NÚMERO';
+  'Para cancelar: cancelar NÚMERO\nPara ya no usar el servicio: baja';
+const AYUDA_REPARTIDOR = 'Escribe: activo, descanso, acepto NÚMERO, entregado NÚMERO o baja';
 
 // ---------- Reglas (sin Google ni WhatsApp) ----------
 
@@ -20,13 +20,16 @@ const diez = tel => String(tel).replace(/\D/g, '').slice(-10);
 const zona = z => String(z).trim().toLowerCase();
 
 // Devuelve los mensajes por enviar y las filas que cambiaron.
-function procesar({ negocios, repartidores, pedidos }, telefono, texto, ahora) {
+function procesar({ negocios, repartidores, pedidos, contacto }, telefono, texto, ahora) {
   const mensajes = [];
   const cambios = [];
   const decir = (para, texto, boton) => mensajes.push({ para: diez(para), texto, boton });
   const guardar = (hoja, fila) => cambios.push({ hoja, fila });
   const ofrecer = (r, p) => decir(r.telefono, `Pedido #${p.id} de ${p.negocio} a ${p.destino}. Entrega: $${p.tarifa}`,
     { id: `acepto ${p.id}`, title: 'Acepto' });
+
+  // WhatsApp exige que un bot ofrezca siempre una salida clara a una persona.
+  const ayuda = t => decir(telefono, contacto ? `${t}\n\nHablar con una persona: ${contacto}` : t);
 
   const deQuien = lista => lista.find(x => diez(x.telefono) === diez(telefono));
   const negocio = deQuien(negocios);
@@ -36,7 +39,11 @@ function procesar({ negocios, repartidores, pedidos }, telefono, texto, ahora) {
   const [, accion, numero] = orden.match(/^(acepto|entregado|cancelar)\s*#?(\d+)$/) || [];
   const pedido = pedidos.find(p => p.id === Number(numero));
 
-  if (repartidor && orden === 'activo') {
+  if (orden === 'baja' && (negocio || repartidor)) {
+    if (negocio) guardar('Negocios', Object.assign(negocio, { activo: false }));
+    if (repartidor) guardar('Repartidores', Object.assign(repartidor, { autorizado: false, disponible_desde: '' }));
+    decir(telefono, 'Listo, quedaste dado de baja. Para volver, comunícate con el administrador.');
+  } else if (repartidor && orden === 'activo') {
     repartidor.disponible_desde = ahora;
     guardar('Repartidores', repartidor);
     decir(telefono, 'Listo, te llegarán los pedidos de tu zona. Escribe descanso para parar.');
@@ -80,9 +87,9 @@ function procesar({ negocios, repartidores, pedidos }, telefono, texto, ahora) {
   } else if (negocio) {
     const [, destino, detalles] = limpio.match(/^pedido\s+([^:]+):\s*([\s\S]+)$/i) || [];
     if (negocio.activo !== true) {
-      decir(telefono, 'Tu servicio está en pausa. Comunícate con el administrador.');
+      ayuda('Tu servicio está en pausa. Comunícate con el administrador.');
     } else if (!destino) {
-      decir(telefono, FORMATO);
+      ayuda(FORMATO);
     } else if (destino.length > 100 || detalles.length > 700) {
       // Un mensaje con botón admite 1024 caracteres.
       decir(telefono, 'El pedido es muy largo. Usa máximo 100 letras para la colonia y 700 para los detalles.');
@@ -99,7 +106,7 @@ function procesar({ negocios, repartidores, pedidos }, telefono, texto, ahora) {
         : `Pedido #${nuevo.id} registrado, pero ahora no hay repartidores disponibles. Se ofrecerá al primero que entre.`);
     }
   } else if (repartidor) {
-    decir(telefono, AYUDA_REPARTIDOR);
+    ayuda(AYUDA_REPARTIDOR);
   }
   return { mensajes, cambios };
 }
@@ -138,7 +145,8 @@ function recibir(telefono, texto, idMensaje, simular) {
   try {
     // Meta puede entregar el mismo mensaje más de una vez.
     if (idMensaje && leer('Mensajes').some(m => m.resultado === idMensaje)) return [];
-    const datos = { negocios: leer('Negocios'), repartidores: leer('Repartidores'), pedidos: leer('Pedidos') };
+    const datos = { negocios: leer('Negocios'), repartidores: leer('Repartidores'), pedidos: leer('Pedidos'),
+      contacto: propiedad('CONTACTO') };
     const resultado = procesar(datos, telefono, texto, new Date());
     resultado.cambios.forEach(c => escribir(c.hoja, c.fila));
     anotar('entra', telefono, texto, idMensaje);
@@ -183,17 +191,10 @@ function enviar(mensajes, simular) {
   }
 }
 
-function doGet(e) {
-  const clave = propiedad('CLAVE_WEBHOOK');
-  const valida = clave && e.parameter['hub.verify_token'] === clave;
-  return ContentService.createTextOutput(valida ? e.parameter['hub.challenge'] : 'no');
-}
-
-// shortcut: Apps Script no muestra los encabezados, así que la clave en la URL sustituye a la firma de Meta;
-// poner un intermediario que valide X-Hub-Signature-256 si la URL se filtra o el sistema crece
+// Solo la llama intermediario.mjs, que ya validó la firma de Meta.
 function doPost(e) {
   const clave = propiedad('CLAVE_WEBHOOK');
-  if (!clave || e.parameter.clave !== clave) return HtmlService.createHtmlOutput('no');
+  if (!clave || e.parameter.clave !== clave) return ContentService.createTextOutput('no');
   for (const entrada of JSON.parse(e.postData.contents).entry || []) {
     for (const { value } of entrada.changes || []) {
       for (const m of value.messages || []) {
@@ -204,7 +205,7 @@ function doPost(e) {
       }
     }
   }
-  return HtmlService.createHtmlOutput('ok');
+  return ContentService.createTextOutput('ok');
 }
 
 // ---------- Menú para la computadora ----------

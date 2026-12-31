@@ -30,21 +30,44 @@ El bot no escribe en el grupo; le escribe a cada repartidor por separado, con un
 
 | Opción | A favor | En contra |
 |---|---|---|
-| **Hoja de Google + Apps Script (elegida)** | Gratis, sin servidor; la hoja es a la vez base de datos y pantalla | No puede comprobar la firma de Meta; se protege con una clave en la dirección |
+| **Hoja de Google + Apps Script (elegida)** | Gratis, sin servidor; la hoja es a la vez base de datos y pantalla | Necesita un intermediario gratuito para hablar con Meta |
 | Servidor propio + base de datos | Más control y capacidad | Hosting, mantenimiento y otra pantalla que construir |
 | Bot de Telegram | Mensajes gratis y grupos sin tope de 8 | Negocios y repartidores tendrían que cambiar de aplicación |
 
-## Costos (investigado en diciembre de 2026, confirmar antes de conectar)
+## Políticas de WhatsApp y Meta: qué cambia en el diseño
 
-- Hoja y Apps Script: gratis.
-- WhatsApp: desde el 1 de octubre de 2026 las respuestas del bot ya no son todas
-  gratis. Varias fuentes, ninguna de Meta, coinciden en 1,000 mensajes gratis al mes
-  por número y después unos US$0.0085 cada uno en México
-  ([1](https://sendpulse.com/blog/whatsapp-service-message-pricing),
-  [2](https://www.calypso.so/whatsapp-api-pricing/mexico)).
-- Cada pedido usa unos 5 mensajes más uno por repartidor disponible. Con 5
-  repartidores son 10: alcanza para unos 100 pedidos gratis al mes, y después
-  cada pedido costaría cerca de US$0.09.
+Consultado el 31 de diciembre de 2026 a través de un buscador; las páginas de Meta
+no se pudieron abrir directamente.
+
+| Regla | Qué hace el sistema |
+|---|---|
+| Hace falta permiso de cada persona ([política](https://business.whatsapp.com/policy), [resumen](https://ominiflow.com/blog/whatsapp-business-messaging-policy)) | Columna `permiso` para anotar la fecha; nadie recibe ofertas sin escribir `activo` |
+| Hay que respetar a quien pida no recibir más | Palabra `baja`: detiene todo al momento |
+| Un bot necesita una salida clara a una persona | Las respuestas de ayuda incluyen el teléfono de `CONTACTO` |
+| Fuera de las 24 h desde el último mensaje de la persona solo se usan plantillas aprobadas | El turno del repartidor dura 23 h y se renueva con `activo` |
+| Desde enero de 2026 se prohíben los asistentes de IA de uso general; los bots de pedidos siguen permitidos ([resumen](https://www.alibabacloud.com/help/en/chatapp/use-cases/whatsapp-ai-policy-2026-guide)) | Bot de reglas fijas, sin IA |
+| No se puede vender alcohol, tabaco ni medicinas ([Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/policy-enforcement-violations)) | Regla para los negocios: no pedir esos productos por aquí. El sistema no lo detecta |
+| Grupos: máximo 8 personas y sin botones | Mensajes individuales, como ya estaba |
+
+## Costo mensual
+
+Mensajes por pedido: uno por repartidor avisado más 5. Se suman 2 por repartidor al
+día (`activo` y `descanso`). 26 días, 1,000 mensajes gratis, US$0.0085 por mensaje
+y 20 pesos por dólar.
+
+| Escenario | Pedidos al mes | Mensajes | WhatsApp | Por pedido |
+|---|---|---|---|---|
+| Piloto: 5 pedidos al día, 3 repartidores | 130 | 1,196 | $33 | $0.26 |
+| Mediano: 20 al día, 5 repartidores | 520 | 5,460 | $758 | $1.46 |
+| Grande: 50 al día, 15 repartidores, 5 por zona | 1,300 | 13,780 | $2,173 | $1.67 |
+
+Pesos mexicanos, sin IVA. Hoja de Google, Apps Script e intermediario: $0 en los tres
+([Cloudflare](https://developers.cloudflare.com/workers/platform/limits), 100,000 peticiones gratis al día).
+
+Sin confirmar: la tarifa de México sale de terceros
+([1](https://teramont.net/es/blog/whatsapp-business-api-cobro-mensajes-servicio-2026),
+[2](https://blog.mercately.com/es/nuevos-precios-whatsapp-api-octubre-2026.md)); si Meta suma IVA;
+si exige tarjeta desde el primer mensaje. No incluye el chip o línea del número.
 
 ## Pasos
 
@@ -52,10 +75,10 @@ El bot no escribe en el grupo; le escribe a cada repartidor por separado, con un
       simulador de mensajes y pruebas automáticas. No envía nada.
 - [ ] **2. Prueba del dueño en su hoja.** Seguir `README.md`, cargar un negocio y dos
       repartidores inventados y simular pedidos.
-- [ ] **3. Número de prueba de Meta.** *Requiere autorización del dueño.* Confirmar
-      primero que Meta acepta la dirección de Apps Script: responde con una
-      redirección y no está comprobado que Meta la siga. Si no la acepta, poner un
-      intermediario gratuito (por ejemplo, Cloudflare Workers).
+- [x] **2b. Ajustes por políticas e intermediario.** `baja`, contacto humano, `permiso` y
+      `intermediario.mjs`, que valida la firma de Meta y pide reintento si la hoja falla.
+- [ ] **3. Número de prueba de Meta.** *Requiere autorización del dueño.* Cuentas gratuitas
+      de Meta y Cloudflare; admite hasta 5 teléfonos registrados.
 - [ ] **4. Piloto.** *Requiere autorización.* Número real, un negocio, dos o tres
       repartidores, dos semanas. Pedir permiso a cada persona antes de registrarla.
 - [ ] **5. Crecer.** Más negocios y zonas. Aquí se decide, con datos del piloto, si
@@ -72,3 +95,5 @@ El bot no escribe en el grupo; le escribe a cada repartidor por separado, con un
 4. ¿Qué número se usará? Conviene uno nuevo, no el personal.
 5. Aviso de privacidad: se guardan nombres, teléfonos y direcciones de clientes.
    Hace falta tenerlo antes del piloto.
+6. Consulta laboral: la ley mexicana regula desde 2025 el trabajo de repartidores en
+   plataformas digitales. Preguntar a un abogado o contador si aplica aquí, antes del piloto.
