@@ -6,6 +6,7 @@ Cada video resuelve un problema de negocio y cierra con las dos. Nada de esto es
 ## Perfil
 - **Nombre:** Negocio en Orden (elegido). Falta revisar que esté libre en TikTok, YouTube, Instagram y Facebook.
 - **Bio:** Tu negocio en orden con Excel. Plantillas listas para usar y sistemas a la medida para empresas.
+- **Precio:** $149 MXN cada plantilla. Excel a la medida: se cotiza.
 - **Enlace:** la página de venta, con un botón para las plantillas y otro para pedir uno a la medida.
 - **Canal aparte** del de Minecraft: son públicos distintos.
 
