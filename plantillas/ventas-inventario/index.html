@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plantilla ventas e inventario</title>
+<meta name="claude:search" content="Vista previa de la página de venta de una plantilla de Excel para llevar ventas e inventario en negocios pequeños. Muestra el resumen del mes, qué incluye, cómo se usa y preguntas frecuentes. El botón de compra todavía no funciona. Diseño verde con amarillo.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1710);--ink:light-dark(#14241a,#edf5ef);--soft:light-dark(#4d5f53,#a9bdb0);--line:light-dark(#d9e3dc,#2a3d31);--link:light-dark(#14532d,#8fd6a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+.aviso{background:#fde68a;color:#3b2f05;padding-block:10px;font-size:15px}.aviso p{margin-block:0}
+header{background:#14532d;color:#fff;padding-bottom:0!important}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.04;font-weight:800;margin-block:0 18px;max-width:17ch;margin-left:0}
+.intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:36px}
+.intro p{margin:0;font-size:19px;max-width:46ch}
+.compra{text-align:right}.compra b{display:block;font-size:24px;margin-bottom:10px}
+button{font-family:inherit;font-size:17px;font-weight:600;min-height:50px;padding:0 24px;border:0;border-radius:6px;background:#fde68a;color:#3b2f05;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}summary:focus-visible{outline-color:var(--link)}
+.msj{min-height:1.5em;font-size:15px;margin:8px 0 0!important}
+img{display:block;width:100%;height:auto;border-radius:8px 8px 0 0}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800;margin-block:0 24px}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px 40px}
+h3{font-size:20px;margin:0 0 6px}.tres p{margin:0;color:var(--soft)}
+.suave{background:light-dark(#eef6f0,#13231a)}
+ol{margin-block:0;padding:0;list-style:none;display:grid;gap:0}ol li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:20px;padding:16px 0;border-top:1px solid var(--line)}ol b{color:var(--link)}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}details p{margin:0 0 16px;max-width:68ch;color:var(--soft)}
+footer{background:#14532d;color:#fff}footer h2{margin-bottom:18px}
+@media(max-width:640px){.intro{grid-template-columns:1fr}.compra{text-align:left}ol li{grid-template-columns:1fr;gap:2px}.marco{overflow-x:auto}.marco img{width:720px;max-width:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="aviso band"><p><b>Vista previa.</b> La página todavía no vende: falta el precio, la forma de pago y tu contacto.</p></div>
+<header class="band">
+<h1>Sabe cuánto vendiste y qué te falta pedir</h1>
+<div class="intro"><p>Una plantilla de Excel para negocios pequeños. Anotas cada venta y ella descuenta el inventario, suma el mes y te avisa cuando un producto se está acabando.</p>
+<div class="compra"><b>Precio por definir</b><button type="button">Comprar plantilla</button><p class="msj" role="status"></p></div></div>
+<div class="marco" tabindex="0" aria-label="Imagen de la plantilla"><img src="resumen.png" width="1456" height="1146" alt="Hoja Resumen con ventas del mes, ganancia estimada, productos por pedir, formas de pago y gráfica de ventas por día"></div>
+</header>
+<section class="band"><h2>Lo que ves en cuanto la abres</h2><div class="tres">
+<div><h3>Ventas y ganancia del mes</h3><p>El total, la ganancia estimada y la gráfica por día. Cambias el mes y todo se actualiza.</p></div>
+<div><h3>Qué hay que pedir</h3><p>Pones un mínimo por producto. Cuando baja de ahí, aparece en la lista.</p></div>
+<div><h3>Lo más vendido</h3><p>Los seis productos con más ventas en pesos este mes.</p></div>
+<div><h3>Cómo te pagaron</h3><p>Efectivo, transferencia y tarjeta por separado, para cuadrar tu caja.</p></div>
+<div><h3>Avisos de error</h3><p>Si falta un precio o el código no existe, te dice qué corregir antes de contar la venta.</p></div>
+<div><h3>Fórmulas protegidas</h3><p>Escribes solo en lo amarillo, así no se borra nada por accidente.</p></div>
+</div></section>
+<section class="band suave"><h2>Se usa en tres pasos</h2><ol>
+<li><b>Registra tus productos</b><span>Código, costo, precio, cuántos tienes y el mínimo que quieres tener.</span></li>
+<li><b>Anota cada venta</b><span>Eliges el producto de una lista y escribes cantidad y precio.</span></li>
+<li><b>Anota lo que llega</b><span>La mercancía nueva se suma sola a tu existencia.</span></li></ol></section>
+<section class="band"><h2>Antes de comprar</h2>
+<details open><summary>¿Qué recibo?</summary><p>Dos archivos de Excel: uno vacío para tu negocio y otro con datos de ejemplo para ver cómo funciona. Incluye una hoja de ayuda.</p></details>
+<details><summary>¿Cuánto le cabe?</summary><p>200 productos, 3,000 renglones de venta y 500 entradas de mercancía. Cuando se llena, empiezas un archivo vacío con tus existencias actuales.</p></details>
+<details><summary>¿La ganancia es exacta?</summary><p>Es estimada: lo que cobraste menos el costo del producto. No resta renta, sueldos, comisiones ni impuestos.</p></details>
+<details><summary>¿Necesito saber Excel?</summary><p>No necesitas hacer fórmulas. Solo escribir en las celdas amarillas.</p></details>
+<details><summary>¿Sirve para facturar?</summary><p>No. Lleva el control de ventas e inventario; no emite facturas ni sustituye a tu contador.</p></details>
+</section>
+<footer class="band"><h2>Empieza con lo que vendas hoy</h2><div><button type="button">Comprar plantilla</button><p class="msj" role="status"></p></div></footer>
+<script>
+for (const b of document.querySelectorAll('button'))
+  b.addEventListener('click', () => { b.nextElementSibling.textContent = 'Vista previa: la compra aún no está activa.'; });
+</script></body></html>
