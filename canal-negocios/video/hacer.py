@@ -28,6 +28,8 @@ tts = Qwen3TTSModel.from_pretrained(modelo, device_map='cpu', dtype=torch.bfloat
 REF = '¿Cuánto le toca a cada vendedor este mes? Este Excel ya lo calculó. Solo anotas la venta, quién la hizo y cuándo te la pagaron.'
 voces, hz = tts.generate_voice_clone(text=[q['voz'] for q in bloques], language=['Spanish'] * len(bloques), ref_audio=str(aqui / 'voz.wav'), ref_text=REF)
 for n, (q, onda) in enumerate(zip(bloques, voces)):
+    suena = abs(onda) > .015
+    onda = onda[max(0, suena.argmax() - hz // 20):len(onda) - max(0, suena[::-1].argmax() - hz // 10)]   # sin silencios en las orillas
     sf.write(sal / f'{n}.wav', onda, hz, subtype='PCM_16')
     with wave.open(str(sal / f'{n}.wav')) as w:
         crudo = w.readframes(w.getnframes())
