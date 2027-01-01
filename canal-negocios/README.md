@@ -14,7 +14,7 @@ Cada video resuelve un problema de negocio y cierra con las dos. Nada de esto es
 |---|---|---|
 | ¿Cuánto le toca a cada vendedor? (hecho) | Comisiones de vendedores | Comisiones con tus propias reglas |
 | Tu Excel te dice qué pedir | Ventas e inventario | Inventario con tus productos ya cargados |
-| ¿De verdad ganaste este mes? | Ventas e inventario | Tablero de ventas para el dueño |
+| ¿Cuánto te dejó lo que vendiste? (ganancia estimada, sin gastos ni impuestos) | Ventas e inventario | Tablero de ventas para el dueño |
 | De la libreta al Excel | Las dos | Pasar tus datos y dejarlo funcionando |
 
 Cada página de venta enlaza a la otra plantilla y al servicio a la medida.
