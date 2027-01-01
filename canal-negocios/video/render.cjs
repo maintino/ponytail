@@ -7,6 +7,7 @@ const total = Math.floor(bloques.at(-1).fin * 30), N = 4
   await Promise.all([...Array(N)].map(async (_, k) => {
     const p = await nav.newPage({ viewport: { width: 1080, height: 1920 } })
     await p.goto('file://' + path.join(__dirname, 'index.html'))
+    await p.addScriptTag({ path: path.join(process.argv[3], 'escenas.js') })
     await p.evaluate(([d, b]) => preparar(d, b), [datos, bloques])
     for (let i = k; i < total; i += N) {
       await p.evaluate(s => ir(s), i / 30)

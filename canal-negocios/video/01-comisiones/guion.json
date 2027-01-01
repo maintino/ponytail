@@ -1,0 +1,8 @@
+[
+  {"voz": "¿Cuánto le toca a cada vendedor este mes? Este Excel ya lo calculó.", "titulo": "¿Cuánto le toca a cada vendedor?"},
+  {"voz": "Solo anotas la venta, quién la hizo y cuándo te la pagaron.", "titulo": "Anotas la venta"},
+  {"voz": "El Excel junta lo cobrado, busca el porcentaje que le toca y suma el bono si llegó a su meta.", "titulo": "Busca el % y suma el bono"},
+  {"voz": "Si un cliente todavía te debe, esa venta se queda en por cobrar.", "titulo": "Lo que te deben, aparte"},
+  {"voz": "Y al final imprimes un recibo para cada vendedor, con su comisión y su bono.", "titulo": "Recibo por vendedor"},
+  {"voz": "La plantilla cuesta ciento cuarenta y nueve pesos, en el enlace del perfil. ¿Tus reglas son diferentes? Escríbeme, y te la armo a la medida de tu empresa.", "titulo": "¿Tus reglas son otras?"}
+]
