@@ -47,6 +47,8 @@ desarrolladores y de Cloudflare. Nunca pongas claves en el código: este reposit
 1. En Apps Script, **Configuración del proyecto > Propiedades del script**, agrega `CLAVE_WEBHOOK` (inventa una
    larga, solo letras y números), `TOKEN_WHATSAPP`, `ID_NUMERO` y `CONTACTO` (teléfono de una persona que
    atienda dudas; WhatsApp lo exige).
+   El token que Meta muestra primero es temporal y deja de servir pronto. Para el piloto genera uno de
+   **usuario del sistema** ([guía de Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/access-tokens)).
 2. **Implementar > Nueva implementación > Aplicación web**. Ejecutar como: yo. Acceso: cualquier usuario.
 3. En Cloudflare, crea un Worker, pega [`intermediario.mjs`](intermediario.mjs) y agrega cuatro secretos:
    - `URL_HOJA`: la URL terminada en `/exec` más `?clave=` y tu `CLAVE_WEBHOOK`

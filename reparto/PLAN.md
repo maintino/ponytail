@@ -77,7 +77,7 @@ si exige tarjeta desde el primer mensaje. No incluye el chip o línea del númer
 - [x] **2b. Ajustes por políticas e intermediario.** `baja`, contacto humano, `permiso` y
       `intermediario.mjs`, que valida la firma de Meta y pide reintento si la hoja falla.
 - [x] **2c. Repartidores en Telegram.** Grupo por zona, botón Acepto y datos por privado.
-- [ ] **3. Prueba conectada.** *Requiere autorización del dueño.* Número de prueba de Meta
+- [ ] **3. Prueba conectada.** Autorizada; el dueño abre las cuentas. Número de prueba de Meta
       (hasta 5 teléfonos), bot de Telegram y Cloudflare; las tres cuentas son gratuitas.
 - [ ] **4. Piloto.** *Requiere autorización.* Número real, un negocio, dos o tres
       repartidores, dos semanas. Pedir permiso a cada persona antes de registrarla.
