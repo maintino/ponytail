@@ -1,10 +1,12 @@
-"""python3 hacer.py VIDEO VOZ.onnx SALIDA [COMISIONES-EJEMPLO.xlsx]  (requiere piper-tts, openpyxl, FFmpeg y Playwright)"""
+"""python3 hacer.py VIDEO MODELO SALIDA [COMISIONES-EJEMPLO.xlsx]  (requiere qwen-tts, openpyxl, FFmpeg y Playwright)"""
 import json, subprocess, sys, wave
 from pathlib import Path
 from openpyxl import load_workbook
-from piper_tts import PiperVoice
+import soundfile as sf
+import torch
+from qwen_tts import Qwen3TTSModel
 
-video, voz, sal = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3])
+video, modelo, sal = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3])
 aqui = Path(__file__).parent
 sal.mkdir(parents=True, exist_ok=True)
 datos = None
@@ -20,12 +22,15 @@ if len(sys.argv) > 4:
     assert vend[0]['bono'], 'La escena 3 dice que el primer vendedor llegó a su meta'
 
 PAUSA, t, bloques, audio = .35, 0, json.loads((video / 'guion.json').read_text()), b''
-modelo = PiperVoice.load(voz)
-for n, q in enumerate(bloques):
-    with wave.open(str(sal / f'{n}.wav'), 'wb') as w:
-        modelo.synthesize_wav(q['voz'], w)
+torch.manual_seed(7)
+tts = Qwen3TTSModel.from_pretrained(modelo, device_map='cpu', dtype=torch.bfloat16)
+# voz.wav es la voz del canal (sintética): clonarla mantiene el mismo timbre en todas las escenas
+REF = '¿Cuánto le toca a cada vendedor este mes? Este Excel ya lo calculó. Solo anotas la venta, quién la hizo y cuándo te la pagaron.'
+voces, hz = tts.generate_voice_clone(text=[q['voz'] for q in bloques], language=['Spanish'] * len(bloques), ref_audio=str(aqui / 'voz.wav'), ref_text=REF)
+for n, (q, onda) in enumerate(zip(bloques, voces)):
+    sf.write(sal / f'{n}.wav', onda, hz, subtype='PCM_16')
     with wave.open(str(sal / f'{n}.wav')) as w:
-        hz, crudo = w.getframerate(), w.readframes(w.getnframes())
+        crudo = w.readframes(w.getnframes())
     pausa = PAUSA if n < len(bloques) - 1 else 1.2
     q.update(ini=t, habla=len(crudo) / 2 / hz)
     t += q['habla'] + pausa

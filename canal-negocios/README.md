@@ -40,5 +40,6 @@ Plantilla de $149 en el enlace del perfil. ¿Tienes una empresa? Escríbeme y te
 - Solo datos inventados, nunca archivos ni clientes de un empleo. Sin reseñas inventadas ni promesas de ganancias.
 
 ## Hacer otro video
-Cada carpeta de `video/` trae lo que se dice (`guion.json`) y lo que se ve (`escenas.js`); `hacer.py` arma el MP4. La voz es `es_MX-claude-high` de [Piper](https://huggingface.co/rhasspy/piper-voices).
+Cada carpeta de `video/` trae lo que se dice (`guion.json`) y lo que se ve (`escenas.js`); `hacer.py` arma el MP4. La voz es sintética, hecha con
+[Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) (Apache 2.0, permite uso comercial); `video/voz.wav` es la muestra que la mantiene igual.
 Los Excel no se suben aquí: este repositorio es público.
