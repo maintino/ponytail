@@ -1,13 +1,12 @@
-// cada escena recibe t (segundos desde su inicio) y d (su duración)
-window.escenas=datos=>{
- const {vendedores:V,total,venta,pendiente}=datos,A=V[0]
+// golpes: palabras del guion en las que pasa algo; ver(t, g) recibe el segundo de la escena y el segundo de cada golpe
+window.escenas=({vendedores:V,total,venta,pendiente,periodo})=>{
+ const A=V[0], campo=(t,a,n,x)=>fila(n,gol(t,a,x)||'&nbsp;','am')
  return [
-  t=>`<div class="h"><div class="b">Total a pagar</div>${V.map((v,i)=>fila(v.nombre,$(v.total*ent(t,.1+i*.12,.7)))).join('')}${fila('Total',$(total*ent(t,.1,1.3)),'t')}</div>`,
-  (t,d)=>{const c=[['Fecha de venta',venta.fecha],['Vendedor',venta.vendedor],['Importe',$(venta.importe)],['Fecha de cobro',venta.cobro]]
-   return `<div class="h"><div class="b">Ventas</div>${c.map(([a,b],i)=>fila(a,b.slice(0,Math.round(b.length*ent(t,.3+i*d*.2,.5)))||'&nbsp;','am')).join('')}${fila('Aviso',t>d*.86?'<span class="p ok">Cobrada</span>':'')}</div>`},
-  (t,d)=>{const r=[['Cobró en el mes',$(A.ventas)],['Le toca',(A.pct*100).toFixed(0)+'%'],['Comisión',$(A.comision)],[`Meta de ${$(A.meta)}`,'<span class="p ok">Llegó</span>'],['Bono',$(A.bono)]]
-   return `<div class="h"><div class="b">${A.nombre}</div>${r.map(([a,b],i)=>fila(a,t>d*(.05+i*.17)?b:'')).join('')}${fila('Total a pagar',t>d*.9?$(A.total):'','t')}</div>`},
-  t=>`<div class="h"><div class="b">Ventas</div>${pendiente.map(v=>fila(`${v.vendedor}<br><small style="color:#4b5d51">${$(v.importe)}</small>`,`<span class="p ${v.aviso=='Cobrada'?'ok':'pc'}" style="display:inline-block;transform:scale(${v.aviso=='Cobrada'?1:1+.12*Math.sin(Math.min(1,Math.max(0,t-1)/.6)*Math.PI)})">${v.aviso}</span>`)).join('')}</div>`,
-  t=>`<div class="h" style="transform:translateY(${(1-ent(t,0,.7))*300}px)"><div class="b">Recibo de comisión · ${datos.periodo}</div>${[['Vendedor',A.nombre],['Ventas cobradas',$(A.ventas)],['% de comisión',(A.pct*100).toFixed(1)+'%'],['Comisión',$(A.comision)],['Bono por meta',$(A.bono)]].map(x=>fila(...x)).join('')}${fila('Total a pagar',$(A.total),'t')}</div>`,
-  cierre('Plantilla de comisiones','Escríbeme y cuéntame tus reglas')]
+  {golpes:['toca','Excel','calculó'],ver:(t,g)=>caja('Total a pagar',V.map((v,i)=>fila(v.nombre,t<g[1]?`<span style="display:inline-block;color:#b45309;transform:rotate(${Math.sin(t*22+i)*9}deg)">$ ?</span>`:$(v.total*ent(t,g[1]+i*.07,.5)))).join('')+fila('Total',gol(t,g[2],$(total))||'&nbsp;','t'))},
+  {golpes:['venta','quién','cuándo','pagaron'],ver:(t,g)=>caja('Ventas',campo(t,g[0],'Importe',$(venta.importe))+campo(t,g[1],'Vendedor',venta.vendedor)+campo(t,g[2],'Fecha de cobro',venta.cobro)+fila('Aviso',gol(t,g[3],'<span class="p ok">Cobrada</span>')||'&nbsp;','t'))},
+  {golpes:['cobrado','porcentaje','bono','meta'],ver:(t,g)=>caja(A.nombre,fila('Cobró en el mes',gol(t,g[0],$(A.ventas)))+fila('Le toca',gol(t,g[1],`<span class="p ok">${(A.pct*100).toFixed(0)}%</span>`))+fila('Comisión',gol(t,g[1]+.3,$(A.comision)))+fila('Bono',gol(t,g[2],'+ '+$(A.bono)))+fila('Total a pagar',gol(t,g[3],$(A.total))||'&nbsp;','t'))},
+  {golpes:['debe','cobrar'],ver:(t,g)=>caja('Ventas',pendiente.map(v=>{const p=v.aviso!='Cobrada',f=p?rebote(t,g[1]):ent(t,g[1])
+   return `<div style="position:relative;z-index:${p?1:0};opacity:${p?1:1-.6*f};transform:scale(${p?1+.02*f:1}) translateX(${p&&t>g[0]?Math.sin((t-g[0])*45)*14*Math.exp(-(t-g[0])*5):0}px)">${fila(`${v.vendedor}<br><small>${$(v.importe)}</small>`,`<span class="p ${p?'pc':'ok'}">${v.aviso}</span>`)}</div>`}).join(''))},
+  {golpes:['recibo','comisión','bono'],ver:(t,g)=>`<div style="clip-path:inset(0 -60px calc(${(1-ent(t,g[0]-.15,.8))*100}% - 100px) -60px)">`+caja('Recibo de comisión · '+periodo,fila('Vendedor',A.nombre)+fila('Ventas cobradas',$(A.ventas))+fila('Comisión',gol(t,g[1],$(A.comision)))+fila('Bono por meta',gol(t,g[2],$(A.bono)))+fila('Total a pagar',gol(t,g[2]+.3,$(A.total))||'&nbsp;','t'))+'</div>'},
+  cierre('Plantilla de comisiones','Cuéntame tus reglas')]
 }

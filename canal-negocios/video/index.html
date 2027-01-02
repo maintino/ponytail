@@ -1,34 +1,53 @@
 <!DOCTYPE html><html lang="es-MX"><meta charset="utf-8"><style>
-*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:#f3f7f4;font-family:Inter,Arial,sans-serif;color:#17231b;overflow:hidden;position:relative}
-#tit{position:absolute;top:190px;left:70px;right:70px;font-size:88px;line-height:1.05;font-weight:800;color:#14532d;letter-spacing:-2px}
-.e{position:absolute;left:60px;right:60px;top:520px;opacity:0}
-.h{background:#fff;border-radius:28px;box-shadow:0 18px 50px #14532d22;overflow:hidden}
-.b{background:#14532d;color:#fff;font-size:36px;font-weight:700;padding:26px 34px}
-.f{display:flex;align-items:center;padding:0 34px;height:112px;border-bottom:2px solid #e3ebe5;font-size:40px}
-.f>:last-child{margin-left:auto}.v{font-weight:800;font-variant-numeric:tabular-nums}
-.am{background:#fff9db;color:#1d3fbb}.p{border-radius:16px;padding:10px 22px;font-size:34px;font-weight:700}
-.ok{background:#dcf3e3;color:#14532d}.pc{background:#fef3c7;color:#92400e}
-.t{background:#e8f3ec;font-weight:800;color:#14532d;height:150px;font-size:52px}
-#sub{position:absolute;left:70px;right:150px;top:1400px;font-size:50px;line-height:1.25;font-weight:650;text-align:center}
-#sub span{background:#17231b;color:#fff;padding:8px 20px;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#nota{position:absolute;left:70px;top:130px;font-size:28px;color:#4b5d51}
-.c{border-radius:28px;padding:54px 48px;font-size:58px;line-height:1.2;font-weight:800;margin-bottom:36px}.c small{display:block;font-size:38px;font-weight:500;margin-top:14px}
-</style><body><div id="nota">Datos de ejemplo</div><div id="tit"></div>
-<div id="sub"><span></span></div>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;font-family:Inter,Arial,sans-serif;color:#17231b;overflow:hidden;position:relative}
+#ola,#cam{position:absolute;inset:0}#nota{position:absolute;left:70px;top:130px;font-size:28px}
+#tit{position:absolute;top:185px;left:70px;right:70px;font-size:96px;line-height:1.04;font-weight:850;letter-spacing:-3px}#tit span{display:inline-block;margin-right:.24em}
+.e{position:absolute;left:60px;right:60px;top:440px;height:900px;display:flex;flex-direction:column;justify-content:center;gap:36px}
+.h{background:#fff;border-radius:32px;box-shadow:0 24px 70px #0005;overflow:hidden}
+.b{background:#0f3f22;color:#fff;font-size:38px;font-weight:700;padding:26px 36px}
+.f{display:flex;align-items:center;padding:0 36px;height:116px;border-bottom:2px solid #e3ebe5;font-size:42px;background:#fff}
+.f>:last-child{margin-left:auto}.v{font-weight:800;font-variant-numeric:tabular-nums;display:inline-block}
+.am{background:#fff9db;color:#1d3fbb}.p{border-radius:18px;padding:12px 24px;font-size:36px;font-weight:800;display:inline-block}
+.ok{background:#bff0cd;color:#14532d}.pc{background:#fdba3b;color:#4a2500}
+.t{background:#e8f3ec;font-weight:850;color:#14532d;height:160px;font-size:58px}
+.c{border-radius:36px;padding:52px 48px;font-size:60px;line-height:1.15;font-weight:850;box-shadow:0 24px 70px #0005}.c small{display:block;font-size:40px;font-weight:600;margin-top:14px}
+#sub{position:absolute;left:60px;right:60px;top:1385px;font-size:66px;line-height:1.3;font-weight:850;text-align:center}
+#sub span{display:inline-block;padding:2px 16px;border-radius:16px;color:#fff;background:#17231b}#sub .ya{background:#fde047;color:#17231b}
+</style><body><div id="ola"></div><div id="cam"><div id="nota">Datos de ejemplo</div><div id="tit"></div><div class="e"></div><div class="e"></div></div><div id="sub"></div>
 <script>
-const $=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}),E=[]
-const ent=(t,a,d=.45)=>{const x=Math.min(1,Math.max(0,(t-a)/d));return 1-(1-x)**3}
+const $=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}),pesos=n=>'$'+Math.round(n).toLocaleString('es-MX')
+const lim=x=>Math.min(1,Math.max(0,x)),ent=(t,a,d=.45)=>1-(1-lim((t-a)/d))**3
+const rebote=(t,a,d=.38)=>{const x=lim((t-a)/d);return x?1+2.9*(x-1)**3+1.9*(x-1)**2:0}
 const fila=(a,b,c='')=>`<div class="f ${c}"><span>${a}</span><span class="v">${b}</span></div>`
-window.preparar=(datos,bloques)=>{
- const S=escenas(datos)
- for(const _ of S){const e=document.createElement('div');e.className='e';document.body.insertBefore(e,sub);E.push(e)}
- window.ir=s=>{let n=bloques.findIndex(b=>s<b.fin);if(n<0)n=bloques.length-1
-  const b=bloques[n],t=s-b.ini,d=b.fin-b.ini
-  tit.textContent=b.titulo
-  E.forEach((e,i)=>{e.style.opacity=i==n?(n?ent(t,0,.25):1):0;if(i==n)e.innerHTML=S[i](t,d)})
-  const p=b.voz.split(' '),g=[];while(p.length)g.push(p.splice(0,p.length<=7?7:5).join(' '))
-  const largo=g.join('').length;let x=Math.min(1,t/b.habla)*largo,k=0;while(k<g.length-1&&x>g[k].length)x-=g[k++].length
-  sub.firstChild.textContent=g[k]}
+const caja=(t,f)=>`<div class="h"><div class="b">${t}</div>${f}</div>`
+// sale: aparece con rebote en el segundo a; gol: el dato cae de golpe en el segundo a
+const sale=(t,a,x)=>`<div style="opacity:${lim((t-a)/.12)};transform:translateY(${(1-rebote(t,a))*90}px) scale(${.8+.2*rebote(t,a)})">${x}</div>`
+const gol=(t,a,x)=>t<a?'':`<span style="display:inline-block;transform:scale(${1+1.1*(1-ent(t,a,.3))})">${x}</span>`
+const cierre=(nombre,medida)=>({golpes:['plantilla','ciento','perfil','escríbeme'],ver:(t,g)=>
+ sale(t,0,`<div class="c" style="background:#14532d;color:#fff;text-align:center">${nombre}<div style="font-size:190px;line-height:1.1;color:#fde047;height:210px">${gol(t,g[1],'$149')}</div><small style="opacity:${lim((t-g[2])/.1)}">Enlace en el perfil</small></div>`)+
+ sale(t,g[3],`<div class="c" style="background:#fff;color:#14532d">Excel a la medida para tu empresa<small style="color:#17231b">${medida}</small></div>`)})
+const FONDOS=[['#14532d','#fff'],['#f3f7f4','#14532d'],['#fde68a','#14532d']]
+const limpia=s=>s.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase()
+window.preparar=(datos,B)=>{
+ const S=escenas(datos),E=document.querySelectorAll('.e')
+ B.forEach((b,n)=>{let k=0;b.g=S[n].golpes.map(x=>{k=b.palabras.findIndex((p,i)=>i>=k&&limpia(p[0])==limpia(x));if(k<0)throw Error(`"${x}" no está en la escena ${n+1}`);return b.palabras[k][1]})
+  b.grupos=[];let g=[];b.palabras.forEach((p,i)=>{g.push(p);if(g.length==4||/[.,?]$/.test(p[0])||i==b.palabras.length-1){b.grupos.push(g);g=[]}})})
+ window.ir=s=>{let n=B.findIndex(b=>s<b.fin);if(n<0)n=B.length-1
+  const b=B[n],t=s-b.ini,d=b.fin-b.ini,[fondo,tinta]=FONDOS[n%3]
+  document.body.style.background=n?FONDOS[(n-1)%3][0]:fondo
+  ola.style.background=fondo;ola.style.clipPath=n?`circle(${ent(t,0,.5)*2300}px at ${n%2?1080:0}px ${n%2?1500:300}px)`:''
+  tit.style.color=nota.style.color=tinta
+  tit.innerHTML=b.titulo.split(' ').map((w,i)=>`<span style="opacity:${n?lim((t-i*.06)/.08):1};transform:translateY(${n?(1-rebote(t,i*.06))*80:0}px) rotate(${n?(1-rebote(t,i*.06))*9:0}deg)">${w}</span>`).join('')
+  E[0].innerHTML=S[n].ver(t,b.g,d)
+  const x=n?(1-rebote(t,0,.45))*(n%2?1100:-1100):0
+  E[0].style.transform=`translateX(${x}px) rotate(${x/130}deg)`
+  const fuera=n&&t<.3;E[1].style.display=fuera?'':'none'
+  if(fuera){const a=B[n-1];E[1].innerHTML=S[n-1].ver(a.fin-a.ini,a.g,a.fin-a.ini);E[1].style.transform=`translateX(${(t/.3)**2*(n%2?-1200:1200)}px)`}
+  const golpe=b.g.reduce((m,a)=>t>=a?m+.045*Math.exp(-(t-a)*8):m,0)
+  cam.style.transformOrigin='540px 890px';cam.style.transform=`scale(${.97+.04*t/d+golpe})`
+  const q=b.grupos.findLast(g=>t>=g[0][1])||b.grupos[0],act=q.findLastIndex(p=>t>=p[1])
+  sub.innerHTML=q.map((p,i)=>`<span class="${i==act?'ya':''}" style="transform:scale(${i==act?1.06+.12*(1-ent(t,p[1],.15)):1})">${p[0]}</span>`).join(' ')
+ }
+ return B.map(b=>b.g.map(g=>b.ini+g))
 }
-const cierre=(a,b)=>(t,d)=>`<div class="c" style="background:#14532d;color:#fff">${a}<small>$149 pesos · Enlace en el perfil</small></div><div class="c" style="background:#fff;border:6px solid #14532d;color:#14532d;opacity:${ent(t,d*.4)}">Excel a la medida para tu empresa<small style="color:#17231b">${b}</small></div>`
 </script></body></html>

@@ -8,7 +8,9 @@ const total = Math.floor(bloques.at(-1).fin * 30), N = 4
     const p = await nav.newPage({ viewport: { width: 1080, height: 1920 } })
     await p.goto('file://' + path.join(__dirname, 'index.html'))
     await p.addScriptTag({ path: path.join(process.argv[3], 'escenas.js') })
-    await p.evaluate(([d, b]) => preparar(d, b), [datos, bloques])
+    p.on('pageerror', e => { throw e })
+    const golpes = await p.evaluate(([d, b]) => preparar(d, b), [datos, bloques])
+    if (!k) fs.writeFileSync(path.join(sal, 'golpes.json'), JSON.stringify(golpes))
     for (let i = k; i < total; i += N) {
       await p.evaluate(s => ir(s), i / 30)
       await p.screenshot({ path: path.join(sal, `f${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 })
